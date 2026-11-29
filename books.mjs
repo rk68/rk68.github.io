@@ -2,8 +2,9 @@
 // Used by bookshelf.js in the browser and by scripts/fetch-covers.mjs, which saves each cover
 // to media/books/<slug>.jpg. `pages` sets the spine width. `bg` (each cover's main colour) and
 // `fg` colour the spine. `search` overrides the cover search when the title alone finds nothing.
-// `reading: true` marks a book I am reading now. A category with `upcoming: true` holds books I
-// have not read yet, and its divider has its own style.
+// `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
+// book I am reading now. A category with `upcoming: true` holds books I have not read yet, and its
+// divider has its own style.
 export const categories = [
   {
     name: "AI",

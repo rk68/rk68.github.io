@@ -1,7 +1,8 @@
 // Builds the blog from blog/posts/*.md: one page per post at blog/<name>.html, and the list at
 // blog.html, plus the RSS feed at feed.xml. A post starts with front matter (title, date, summary,
-// and an optional image for the list). Run after editing a post:
-//   node scripts/build-blog.mjs
+// and an optional image for the list). It also puts the newest post in the Recent list on the home
+// page. scripts/build.mjs runs it, then stamps cache versions. Run after editing a post:
+//   node scripts/build.mjs
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,6 @@ import { marked } from "./marked.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "blog", "posts");
-const CSS = "/style.css?v=67";
 const SITE = "https://rk68.github.io";
 const BLOG_DESCRIPTION = "Writing on agents and how I build software with them.";
 // Draws ```mermaid blocks in the browser, in the site's colours. Loaded only on pages that have one.
@@ -23,6 +23,9 @@ const MERMAID = `<script type="module">
 </script>`;
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Reading time at 230 words a minute. Code blocks are left out, because readers skim them.
+const minutes = (markdown) => Math.max(1, Math.round(markdown.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length / 230));
+const shortDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // `title` is the bare name. The browser tab adds the site name, the link preview does not.
@@ -47,7 +50,7 @@ function page({ title, description, path, type = "website", body, extra = "" }) 
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="${CSS}">
+  <link rel="stylesheet" href="/style.css?v=">
   <script src="/site.js?v=1"></script>
 </head>
 <body>
@@ -84,7 +87,7 @@ const posts = readdirSync(POSTS).filter((f) => f.endsWith(".md")).map(parse).sor
 for (const post of posts) {
   const html = marked.parse(post.markdown, { renderer, gfm: true });
   const body = `    <article class="post">
-      <p class="post-meta muted"><a href="/blog.html">Blog</a> · <time datetime="${post.date}">${longDate(post.date)}</time></p>
+      <p class="post-meta muted"><a href="/blog.html">Blog</a> · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
       <h1>${esc(post.title)}</h1>
       <p class="post-lede">${esc(post.summary)}</p>
 ${html}
@@ -103,7 +106,7 @@ const list = posts.map((p) => `      <li>
           <a class="title" href="/blog/${p.name}.html">${esc(p.title)}</a>
           <div class="muted">${esc(p.summary)}</div>
         </div>
-        <div class="muted"><time datetime="${p.date}">${longDate(p.date)}</time></div>
+        <div class="muted"><time datetime="${p.date}">${longDate(p.date)}</time><br>${minutes(p.markdown)} min read</div>
       </li>`).join("\n");
 writeFileSync(join(ROOT, "blog.html"), page({
   title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html",
@@ -132,4 +135,14 @@ ${items}
   </channel>
 </rss>
 `);
+// The home page's Recent list keeps its post row between these markers.
+const home = join(ROOT, "index.html");
+const latest = posts[0];
+const row = `<!-- recent-post -->
+        <li><span class="recent-kind muted">Post</span><a class="title" href="/blog/${latest.name}.html">${esc(latest.title)}</a><time class="muted" datetime="${latest.date}">${shortDate(latest.date)}</time></li>
+        <!-- /recent-post -->`;
+const homeHtml = readFileSync(home, "utf8");
+if (!homeHtml.includes("<!-- recent-post -->")) throw new Error("index.html: no <!-- recent-post --> marker");
+writeFileSync(home, homeHtml.replace(/<!-- recent-post -->[\s\S]*?<!-- \/recent-post -->/, row));
+
 console.log(`built ${posts.length} post(s), blog.html and feed.xml`);

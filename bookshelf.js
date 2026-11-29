@@ -1,4 +1,4 @@
-import { categories } from "/books.mjs?v=11";
+import { categories } from "/books.mjs?v=09d20e46";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book turns the box so the cover faces the reader.
@@ -122,11 +122,19 @@ function select(li) {
   }
   current = li === current ? null : li;
   caption.textContent = "";
+  // The address names the open book, so a link to /bookshelf.html#<slug> opens that book.
+  history.replaceState(null, "", current ? `#${current.book.slug}` : location.pathname);
   if (!current) return;
   const { book } = current;
   current.classList.add("open");
   current.querySelector("button").setAttribute("aria-expanded", "true");
-  caption.innerHTML = `<span class="me">${esc(book.title)}</span> <span class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</span>`;
+  caption.innerHTML = `<span class="me">${esc(book.title)}</span> <span class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</span>${book.note ? `<span class="shelf-note">${esc(book.note)}</span>` : ""}`;
+}
+
+const linked = items.find((it) => it.book?.slug === decodeURIComponent(location.hash.slice(1)));
+if (linked) {
+  select(linked);
+  linked.scrollIntoView({ block: "center" });
 }
 
 root.addEventListener("click", (e) => {
