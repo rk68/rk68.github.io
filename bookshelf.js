@@ -89,11 +89,13 @@ root.append(stats, shelf, caption);
 const GAP = 3; // px between items, as set in style.css
 let laidOutWidth = 0;
 function layout() {
-  const width = shelf.clientWidth;
+  // The bookcase pads its inside, so the rows get the width between the side panels.
+  const style = getComputedStyle(shelf);
+  const width = shelf.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   if (width === laidOutWidth) return;
   laidOutWidth = width;
   // Rows are zoomed by --shelf-scale, so one rem inside a row is that much narrower on screen.
-  const scale = parseFloat(getComputedStyle(shelf).getPropertyValue("--shelf-scale")) || 1;
+  const scale = parseFloat(style.getPropertyValue("--shelf-scale")) || 1;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) * scale;
   const limit = width - reserve * rem;
   const rows = [[]];

@@ -173,10 +173,60 @@ h2 { margin: 2.75rem 0 .75rem; }
    show its cover, and the rest of its row slides along into the space kept at the row's end. */
 .shelf-stats { margin: -.5rem 0 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
 /* --shelf-scale shrinks the books on small screens. bookshelf.js reads it to pack the rows. */
-.shelf { --shelf-scale: 1; display: flex; flex-direction: column; gap: 2.75rem; padding-top: 1.25rem; }
-.shelf-row { zoom: var(--shelf-scale); display: flex; align-items: flex-end; gap: 3px; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); list-style: none; }
-/* Category divider: a card like a library shelf divider, with a tab on top, the book count and
-   the category name reading upwards. */
+/* The bookcase: wooden sides and top, a back panel, and a plank under each row. Every row is the
+   same height, so the case has even compartments. */
+.shelf {
+  --shelf-scale: 1;
+  --pad: .75rem;
+  --wood: #b78a5e; --wood-light: #cfa477; --wood-dark: #8a6240; --back: #e7d5b6;
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.25rem;
+  padding: 0 var(--pad);
+  border: .75rem solid var(--wood);
+  border-top-width: 1rem;
+  border-bottom-width: 1.1rem;
+  border-radius: 4px;
+  background: var(--back);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12), 0 1px 0 var(--wood-dark), 0 14px 24px -14px rgb(0 0 0 / .5);
+}
+:root[data-mode="dark"] .shelf { --wood: #6f4f38; --wood-light: #8f6a4c; --wood-dark: #46311f; --back: #261e19; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) .shelf { --wood: #6f4f38; --wood-light: #8f6a4c; --wood-dark: #46311f; --back: #261e19; }
+}
+.shelf-row {
+  zoom: var(--shelf-scale);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-height: 19rem;
+  margin: 0 0 .9rem;
+  padding: 2rem 0 0;
+  list-style: none;
+}
+.shelf-row:last-child { margin-bottom: 0; }
+/* The plank runs between the side panels and casts a shadow into the compartment below. The
+   compartment under the top of the case gets the same shadow. */
+.shelf-row::after, .shelf-row:first-child::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--pad) / var(--shelf-scale));
+  right: calc(-1 * var(--pad) / var(--shelf-scale));
+  pointer-events: none;
+}
+.shelf-row::after {
+  top: 100%;
+  height: .9rem;
+  background: repeating-linear-gradient(90deg, rgb(0 0 0 / .05) 0 1px, transparent 1px 7px, rgb(255 255 255 / .04) 7px 9px, transparent 9px 16px),
+    linear-gradient(var(--wood-light), var(--wood) 30%, var(--wood-dark));
+  box-shadow: 0 7px 10px -5px rgb(0 0 0 / .45);
+  z-index: 1;
+}
+.shelf-row:last-child::after { height: 0; box-shadow: none; }
+.shelf-row:first-child::before { top: 0; height: 1rem; background: linear-gradient(rgb(0 0 0 / .3), transparent); }
+/* Category divider: a brass bookend with an arched top, the category name engraved up its face
+   and the book count on a round badge. */
 .divider {
   position: relative;
   flex: none;
@@ -187,30 +237,44 @@ h2 { margin: 2.75rem 0 .75rem; }
   width: 1.9rem;
   height: 12.5rem;
   margin: 0 .55rem;
-  padding: .55rem 0 .7rem;
-  border: 1px solid var(--rule);
-  border-bottom: 0;
-  border-radius: 0 .35rem 0 0;
-  background: var(--code-bg);
+  padding: .45rem 0 .8rem;
+  border-radius: .95rem .95rem 1px 1px;
+  background: linear-gradient(90deg, #8f6d34, #e2c27f 35%, #f3dca6 50%, #c9a25c 70%, #7f5f2b);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -2px 3px rgb(0 0 0 / .25), 2px 3px 5px rgb(0 0 0 / .3);
 }
 .divider:first-child { margin-left: 0; }
-.divider::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  bottom: 100%;
-  width: 1.2rem;
-  height: .9rem;
-  border: 1px solid var(--rule);
-  border-bottom: 0;
-  border-radius: .35rem .35rem 0 0;
-  background: var(--code-bg);
+.divider b {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #2e2416;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .6), 0 1px 0 rgb(255 255 255 / .4);
+  color: #f0d595;
+  font-size: .625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.divider b { color: var(--accent); font-size: .6875rem; font-weight: 560; font-variant-numeric: tabular-nums; }
-.divider span { writing-mode: vertical-rl; transform: rotate(180deg); color: var(--ink); font-size: .72rem; font-weight: 560; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-/* The divider for books I have not read yet: a dashed outline in the accent colour, with no fill. */
-.divider.upcoming, .divider.upcoming::before { border: 1px dashed var(--accent); border-bottom: 0; background: transparent; }
-.divider.upcoming span { color: var(--accent); }
+.divider span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: #4a3614;
+  text-shadow: 1px 0 0 rgb(255 255 255 / .45);
+  font-size: .7rem;
+  font-weight: 650;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* The bookend for books I have not read yet: frosted acrylic edged in the accent colour. */
+.divider.upcoming {
+  background: color-mix(in srgb, var(--accent) 16%, rgb(255 255 255 / .35));
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 3px 0 6px rgb(255 255 255 / .25), 2px 3px 5px rgb(0 0 0 / .2);
+}
+.divider.upcoming b { background: var(--accent); box-shadow: none; color: var(--paper); }
+.divider.upcoming span { color: var(--accent); text-shadow: none; }
 .book { flex: none; width: var(--spine); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
 .book.open { width: var(--open); }
 .book button {
@@ -356,7 +420,7 @@ h2 { margin: 2.75rem 0 .75rem; }
   .items .row > .muted { white-space: normal; }
   /* Justified text leaves wide gaps between words on a narrow screen. */
   .bio { text-align: left; hyphens: manual; }
-  .shelf { --shelf-scale: .72; gap: 2rem; }
+  .shelf { --shelf-scale: .72; --pad: .5rem; border-width: .75rem .5rem .8rem; }
   .link-rows li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .link-rows li > :last-child { grid-column: 2; }
   .row-thumb { width: 4.5rem; }
