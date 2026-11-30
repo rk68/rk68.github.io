@@ -1,4 +1,4 @@
-import { categories } from "/books.mjs?v=f441f6dd";
+import { categories } from "/books.mjs?v=9f496d0d";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book turns the box so the cover faces the reader.
@@ -10,8 +10,9 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, 
 const surname = (author) => author.split(/ and | with /)[0].split(" ").pop();
 
 function size(book) {
-  // Heights vary a little per book, as on a real shelf. The hash keeps each height stable.
-  const hash = [...book.slug].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
+  // Heights vary a little per book, as on a real shelf. The hash keeps each height stable, and
+  // books in one series share a height.
+  const hash = [...(book.series ?? book.slug)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
   const height = 15 + (hash % 6) * 0.35;
   const spine = Math.min(3.6, 1.7 + book.pages / 560);
   const cover = height * 0.66;

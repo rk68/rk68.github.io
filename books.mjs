@@ -3,7 +3,8 @@
 // to media/books/<slug>.webp. `pages` sets the spine width. `bg` (each cover's main colour) and
 // `fg` colour the spine. `search` overrides the cover search when the title alone finds nothing.
 // `isbn` pins the cover to one edition, and `cover` pins it to one image link when the publisher
-// serves the wrong edition. Books in a series pin covers that match.
+// serves the wrong edition. Books in a series pin covers that match. Books with the same `series`
+// stand at the same height, as one printing of a series does.
 // `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
 // book I am reading now. A category with `upcoming: true` holds books I have not read yet, and its
 // divider has its own style.
@@ -59,9 +60,9 @@ export const categories = [
   {
     name: "Uncertainty",
     books: [
-      { slug: "fooled-by-randomness", title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", year: 2001, pages: 316, isbn: "9780812975215", bg: "#ffffff", fg: "#1c1c1c" },
-      { slug: "the-black-swan", title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c" },
-      { slug: "antifragile", title: "Antifragile", author: "Nassim Nicholas Taleb", year: 2012, pages: 544, isbn: "9780812979688", bg: "#fefefe", fg: "#1c1c1c" },
+      { slug: "fooled-by-randomness", title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", year: 2001, pages: 316, series: "incerto", isbn: "9780812975215", bg: "#ffffff", fg: "#1c1c1c" },
+      { slug: "the-black-swan", title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, series: "incerto", isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c" },
+      { slug: "antifragile", title: "Antifragile", author: "Nassim Nicholas Taleb", year: 2012, pages: 544, series: "incerto", isbn: "9780812979688", bg: "#fefefe", fg: "#1c1c1c" },
     ],
   },
   {
@@ -77,15 +78,15 @@ export const categories = [
     name: "Science fiction",
     books: [
       { slug: "do-androids-dream-of-electric-sheep", title: "Do Androids Dream of Electric Sheep?", author: "Philip K. Dick", year: 1968, pages: 256, bg: "#e4e4e4", fg: "#1c1c1c", reading: true },
-      { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6" },
-      { slug: "the-dark-forest", title: "The Dark Forest", author: "Cixin Liu", year: 2008, pages: 512, cover: "https://covers.openlibrary.org/b/id/12392944-L.jpg", bg: "#1b181a", fg: "#f4efe6" },
-      { slug: "deaths-end", title: "Death's End", author: "Cixin Liu", year: 2010, pages: 604, cover: "https://covers.openlibrary.org/b/id/10246599-L.jpg", bg: "#050305", fg: "#f4efe6" },
-      { slug: "dune", title: "Dune", author: "Frank Herbert", year: 1965, pages: 688, isbn: "9780441172719", bg: "#e35e2b", fg: "#1c1c1c" },
-      { slug: "dune-messiah", title: "Dune Messiah", author: "Frank Herbert", year: 1969, pages: 336, isbn: "9780593098233", bg: "#020203", fg: "#f4efe6" },
-      { slug: "foundation", title: "Foundation", author: "Isaac Asimov", year: 1951, pages: 255, isbn: "9780553382570", bg: "#020101", fg: "#f4efe6" },
-      { slug: "foundation-and-empire", title: "Foundation and Empire", author: "Isaac Asimov", year: 1952, pages: 282, isbn: "9780553382587", bg: "#1a0114", fg: "#f4efe6" },
-      { slug: "second-foundation", title: "Second Foundation", author: "Isaac Asimov", year: 1953, pages: 256, isbn: "9780553382594", bg: "#040102", fg: "#f4efe6" },
-      { slug: "foundations-edge", title: "Foundation's Edge", author: "Isaac Asimov", year: 1982, pages: 426, isbn: "9780553900934", bg: "#060403", fg: "#f4efe6" },
+      { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, series: "three-body", cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6" },
+      { slug: "the-dark-forest", title: "The Dark Forest", author: "Cixin Liu", year: 2008, pages: 512, series: "three-body", cover: "https://covers.openlibrary.org/b/id/12392944-L.jpg", bg: "#1b181a", fg: "#f4efe6" },
+      { slug: "deaths-end", title: "Death's End", author: "Cixin Liu", year: 2010, pages: 604, series: "three-body", cover: "https://covers.openlibrary.org/b/id/10246599-L.jpg", bg: "#050305", fg: "#f4efe6" },
+      { slug: "dune", title: "Dune", author: "Frank Herbert", year: 1965, pages: 688, series: "dune", isbn: "9780441172719", bg: "#e35e2b", fg: "#1c1c1c" },
+      { slug: "dune-messiah", title: "Dune Messiah", author: "Frank Herbert", year: 1969, pages: 336, series: "dune", isbn: "9780593098233", bg: "#020203", fg: "#f4efe6" },
+      { slug: "foundation", title: "Foundation", author: "Isaac Asimov", year: 1951, pages: 255, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9300825-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
+      { slug: "foundation-and-empire", title: "Foundation and Empire", author: "Isaac Asimov", year: 1952, pages: 282, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9300841-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
+      { slug: "second-foundation", title: "Second Foundation", author: "Isaac Asimov", year: 1953, pages: 256, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9637517-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
+      { slug: "foundations-edge", title: "Foundation's Edge", author: "Isaac Asimov", year: 1982, pages: 426, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9972611-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
       { slug: "snow-crash", title: "Snow Crash", author: "Neal Stephenson", year: 1992, pages: 480, bg: "#020305", fg: "#f4efe6" },
       { slug: "seveneves", title: "Seveneves", author: "Neal Stephenson", year: 2015, pages: 880, bg: "#383838", fg: "#f4efe6" },
       { slug: "reamde", title: "Reamde", author: "Neal Stephenson", year: 2011, pages: 1056, bg: "#f57421", fg: "#f4efe6" },
