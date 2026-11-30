@@ -36,7 +36,8 @@ const contents = new Map(files.map((f) => [f, readFileSync(f, "utf8")]));
 contents.set(home, homeHtml);
 const read = (f) => contents.get(f) ?? readFileSync(f);
 const hash = (f) => createHash("sha256").update(read(f)).digest("hex").slice(0, 8);
-const LINK = /(["'(])(\/[^"'()\s?#]+)\?v=[\w.-]*/g;
+// A link starts after a quote or bracket, or after a space or comma inside a srcset list.
+const LINK = /(["'(\s,])(\/[^"'()\s?#,]+)\?v=[\w.-]*/g;
 
 // A file's hash depends on the versions stamped inside it (bookshelf.js links books.mjs), so stamp
 // until nothing changes.
