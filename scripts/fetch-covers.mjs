@@ -1,5 +1,7 @@
 // Downloads a cover for each book in books.mjs to media/books/<slug>.webp, 600px tall, through
-// cwebp (brew install webp). It tries the Apple Books search first and Open Library second. Existing files are kept, so a wrong cover can be replaced
+// cwebp (brew install webp). A book with a `cover` link uses that image. A book with an `isbn` gets that edition's cover from the publisher
+// (Penguin Random House), then Open Library. Other books try the Apple Books search first and Open
+// Library second. Existing files are kept, so a wrong cover can be replaced
 // by hand: delete the file and run again, or drop in your own image. Run:
 //   node scripts/fetch-covers.mjs
 import { execFileSync } from "node:child_process";
@@ -34,6 +36,14 @@ async function openLibrary(book, author) {
   return id && `https://covers.openlibrary.org/b/id/${id}-L.jpg`;
 }
 
+// The publisher serves a cover for most ISBNs, so check that the answer is an image.
+async function edition(book) {
+  const url = `https://images4.penguinrandomhouse.com/cover/700jpg/${book.isbn}`;
+  const res = await get(url);
+  return res.ok && res.headers.get("content-type")?.startsWith("image/") ? url : null;
+}
+const editionOpenLibrary = async (book) => `https://covers.openlibrary.org/b/isbn/${book.isbn}-L.jpg?default=false`;
+
 const why = (err) => err.cause?.code ?? err.message;
 
 for (const book of categories.flatMap((s) => s.books)) {
@@ -43,7 +53,8 @@ for (const book of categories.flatMap((s) => s.books)) {
   const surname = author.split(" ").pop();
   let saved = false;
   const errors = [];
-  for (const [name, source] of [["Apple", apple], ["Open Library", openLibrary]]) {
+  const sources = book.cover ? [["Link", async () => book.cover]] : book.isbn ? [["Publisher", edition], ["Open Library", editionOpenLibrary]] : [["Apple", apple], ["Open Library", openLibrary]];
+  for (const [name, source] of sources) {
     try {
       const url = await source(book, name === "Apple" ? surname : author);
       if (!url) { errors.push(`${name}: no match`); continue; }
