@@ -100,7 +100,7 @@ The mod I look at most is Agent Flow. It reads Herdr's terminals plus each agent
 - **Cost:** spend per agent, including subagents, against the share of my weekly plan limit, plus cache health. A cache miss (where an agent pays to write its whole context again) shows as a marker, with the likely reason, like a model switch or a long idle gap.
 
 <figure>
-<img src="../media/blog/agentic-ade/agent-flow.gif" alt="Agent Flow's States view, with dots running along the lines while agents work" loading="lazy">
+<video src="../media/blog/agentic-ade/agent-flow.mp4" poster="../media/blog/agentic-ade/agent-flow-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Agent Flow's States view, with dots running along the lines while agents work"></video>
 <figcaption>The States view, here on Agent Flow's built-in example data.</figcaption>
 </figure>
 

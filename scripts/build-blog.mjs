@@ -141,6 +141,7 @@ for (const post of posts) {
   const heads = sections(post.markdown);
   headingIds = heads.map((h) => h.id);
   const html = addSizes(marked.parse(post.markdown, { renderer, gfm: true }), post.name);
+  post.html = html;
   const h2s = heads.filter((h) => h.depth === 2);
   const toc = h2s.length < 3 ? "" : `      <nav class="toc" aria-label="Contents">
         <p class="toc-title">Contents</p>
@@ -180,15 +181,24 @@ writeFileSync(join(ROOT, "blog.html"), page({
 ${list}
     </ul>`,
 }));
+// The feed carries each full post. Feed readers show it away from the site, so links become absolute
+// and the "#" links beside headings are dropped.
+const feedHtml = (post) => post.html
+  .replace(/<a class="anchor"[^>]*>#<\/a>/g, "")
+  .replace(/(src|href|poster)="\.\.\//g, `$1="${SITE}/`)
+  .replace(/(src|href|poster)="\/(?!\/)/g, `$1="${SITE}/`)
+  .replace(/href="#/g, `href="${SITE}/blog/${post.name}.html#`)
+  .replaceAll("]]>", "]]]]><![CDATA[>");
 const items = posts.map((p) => `    <item>
       <title>${esc(p.title)}</title>
       <link>${SITE}/blog/${p.name}.html</link>
       <guid>${SITE}/blog/${p.name}.html</guid>
       <pubDate>${new Date(`${p.date}T12:00:00Z`).toUTCString()}</pubDate>
       <description>${esc(p.summary)}</description>
+      <content:encoded><![CDATA[${feedHtml(p)}]]></content:encoded>
     </item>`).join("\n");
 writeFileSync(join(ROOT, "feed.xml"), `<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Rishi Kalra · Blog</title>
     <link>${SITE}/blog.html</link>

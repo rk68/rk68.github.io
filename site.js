@@ -4,6 +4,8 @@
   function setMode(mode) {
     root.dataset.mode = mode;
     root.style.colorScheme = mode;
+    // Phone browsers colour their top bar to match the page's paper colour.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#191f23' : '#fff9ed');
   }
   let mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   try { mode = localStorage.getItem('mode') || mode; } catch {}
@@ -51,6 +53,15 @@
     });
     label();
     document.querySelector('header nav').append(toggle);
+
+    // With reduced motion on, looping videos wait for a click instead of playing on their own.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (const video of document.querySelectorAll('video[autoplay]')) {
+        video.autoplay = false;
+        video.pause();
+        video.controls = true;
+      }
+    }
 
     // Each code block in a post gets a copy button. The wrapper keeps the button still while the code scrolls sideways.
     for (const code of document.querySelectorAll('.post pre:not(.mermaid) > code')) {
