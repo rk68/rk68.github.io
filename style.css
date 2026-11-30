@@ -130,7 +130,7 @@ footer { margin-top: 4rem; padding: 1rem 0 2rem; border-top: 1px solid var(--rul
   mask: url("/media/yosemite-2026.svg?v=186bf36e") center / contain no-repeat;
 }
 
-/* Section pages: the section's illustration above its title. */
+/* Section headings. */
 h1, h2 { color: var(--ink); font: 430 1.05rem/1.5 Inter, sans-serif; }
 h1 { margin: 0 0 1rem; }
 h2 { margin: 2.75rem 0 .75rem; }
@@ -169,6 +169,7 @@ h2 { margin: 2.75rem 0 .75rem; }
 
 /* Bookshelf: one shelf in rows (bookshelf.js packs them). A clicked book widens and turns to
    show its cover, and the rest of its row slides along into the space kept at the row's end. */
+.shelf-stats { margin: -.5rem 0 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .shelf { display: flex; flex-direction: column; gap: 2.75rem; padding-top: 1.25rem; }
 .shelf-row { display: flex; align-items: flex-end; gap: 3px; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); list-style: none; }
 /* Category divider: a card like a library shelf divider, with a tab on top, the book count and
@@ -296,6 +297,19 @@ h2 { margin: 2.75rem 0 .75rem; }
 .post code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: 4px; background: var(--code-bg); font: .875em ui-monospace, Menlo, Consolas, monospace; }
 .post pre { overflow-x: auto; padding: 1rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--code-bg); }
 .post pre code { padding: 0; border: 0; background: none; }
+.code-wrap { position: relative; }
+.copy-code { position: absolute; top: .5rem; right: .5rem; padding: .15rem .5rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--muted); font: inherit; font-size: .75rem; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.code-wrap:hover .copy-code, .copy-code:focus-visible { opacity: 1; }
+@media (hover: none) { .copy-code { opacity: 1; } }
+/* Contents list after a post's lede, and a "#" link that shows beside a heading on hover. */
+.toc { margin: 1.5rem 0 2rem; padding: .9rem 1.1rem; border: 1px solid var(--rule); border-radius: 4px; font-size: .9375rem; }
+.toc-title { margin: 0 0 .35rem; color: var(--muted); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.toc ol { margin: 0; padding-left: 1.3rem; }
+.toc li { margin: 0; line-height: 1.75; }
+.toc li::marker { color: var(--muted); }
+.post :is(h2, h3) { scroll-margin-top: 1.5rem; }
+.anchor { margin-left: .4rem; color: var(--muted); text-decoration: none; opacity: 0; transition: opacity .15s; }
+.post :is(h2, h3):hover .anchor, .anchor:focus-visible { opacity: 1; }
 /* Inline SVG diagrams take the page colours, so they work in both modes. Narrow screens scroll
    sideways instead of shrinking the text below reading size. */
 .post figure.diagram { overflow-x: auto; }

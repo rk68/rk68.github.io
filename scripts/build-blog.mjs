@@ -83,14 +83,44 @@ renderer.code = (token) => (token.lang === "mermaid" ? `<pre class="mermaid">${e
 // Tables scroll sideways on narrow screens.
 renderer.table = ((table) => (token) => `<div class="table-wrap">${table(token)}</div>`)(renderer.table.bind(renderer));
 
+// Section headings (h2 and h3) get ids and a "#" link, so a reader can link to one section. A post
+// with three or more h2 sections gets a contents list after its lede.
+const slug = (text) => text.toLowerCase().replace(/<[^>]+>|[`*_'’]/g, "").replace(/&\w+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let headingIds = [];
+renderer.heading = function (token) {
+  const inner = this.parser.parseInline(token.tokens);
+  if (token.depth !== 2 && token.depth !== 3) return `<h${token.depth}>${inner}</h${token.depth}>\n`;
+  const id = headingIds.shift();
+  return `<h${token.depth} id="${id}">${inner}<a class="anchor" href="#${id}" aria-label="Link to this section">#</a></h${token.depth}>\n`;
+};
+function sections(markdown) {
+  const seen = new Map();
+  return marked.lexer(markdown).filter((t) => t.type === "heading" && (t.depth === 2 || t.depth === 3)).map((t) => {
+    const base = slug(t.text) || "section";
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return { depth: t.depth, text: t.text, id: n ? `${base}-${n + 1}` : base };
+  });
+}
+
 const posts = readdirSync(POSTS).filter((f) => f.endsWith(".md")).map(parse).sort((a, b) => b.date.localeCompare(a.date));
 for (const post of posts) {
+  const heads = sections(post.markdown);
+  headingIds = heads.map((h) => h.id);
   const html = marked.parse(post.markdown, { renderer, gfm: true });
+  const h2s = heads.filter((h) => h.depth === 2);
+  const toc = h2s.length < 3 ? "" : `      <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol>
+${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}</a></li>`).join("\n")}
+        </ol>
+      </nav>
+`;
   const body = `    <article class="post">
       <p class="post-meta muted"><a href="/blog.html">Blog</a> · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
       <h1>${esc(post.title)}</h1>
       <p class="post-lede">${esc(post.summary)}</p>
-${html}
+${toc}${html}
     </article>`;
   writeFileSync(join(ROOT, "blog", `${post.name}.html`), page({
     title: post.title, description: post.summary, path: `/blog/${post.name}.html`, type: "article", body,

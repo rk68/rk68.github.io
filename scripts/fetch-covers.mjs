@@ -1,8 +1,9 @@
-// Downloads a cover for each book in books.mjs to media/books/<slug>.jpg. It tries the Apple Books
-// search first and Open Library second. Existing files are kept, so a wrong cover can be replaced
+// Downloads a cover for each book in books.mjs to media/books/<slug>.webp, 600px tall, through
+// cwebp (brew install webp). It tries the Apple Books search first and Open Library second. Existing files are kept, so a wrong cover can be replaced
 // by hand: delete the file and run again, or drop in your own image. Run:
 //   node scripts/fetch-covers.mjs
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { categories } from "../books.mjs";
@@ -36,7 +37,7 @@ async function openLibrary(book, author) {
 const why = (err) => err.cause?.code ?? err.message;
 
 for (const book of categories.flatMap((s) => s.books)) {
-  const file = join(OUT, `${book.slug}.jpg`);
+  const file = join(OUT, `${book.slug}.webp`);
   if (existsSync(file)) continue;
   const author = book.author.split(/ and | with /)[0];
   const surname = author.split(" ").pop();
@@ -48,7 +49,10 @@ for (const book of categories.flatMap((s) => s.books)) {
       if (!url) { errors.push(`${name}: no match`); continue; }
       const res = await get(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      const download = `${file}.download`;
+      writeFileSync(download, Buffer.from(await res.arrayBuffer()));
+      execFileSync("cwebp", ["-quiet", "-resize", "0", "600", "-q", "80", download, "-o", file]);
+      rmSync(download);
       console.log(`saved   ${book.title} (${name})`);
       saved = true;
       break;

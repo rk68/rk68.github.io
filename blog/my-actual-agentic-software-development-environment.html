@@ -18,8 +18,8 @@
   <link rel="icon" href="/favicon.svg?v=ef18f627" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=f3c1ef37">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=859dc166">
-  <script src="/site.js?v=02600b94"></script>
+  <link rel="stylesheet" href="/style.css?v=7a21a701">
+  <script src="/site.js?v=63b6773d"></script>
 </head>
 <body>
   <header>
@@ -31,21 +31,38 @@
       <p class="post-meta muted"><a href="/blog.html">Blog</a> · <time datetime="2026-11-19">19 November 2026</time> · 14 min read</p>
       <h1>My actual agentic software development environment</h1>
       <p class="post-lede">How I run a herd of Claude Code and Codex agents in Herdr, the skills and checks behind them, and the software factory I'm building around it.</p>
-<h2>Two ends of the spectrum</h2>
+      <nav class="toc" aria-label="Contents">
+        <p class="toc-title">Contents</p>
+        <ol>
+          <li><a href="#two-ends-of-the-spectrum">Two ends of the spectrum</a></li>
+          <li><a href="#from-ide-to-ade">From IDE to ADE</a></li>
+          <li><a href="#getting-the-intent-right">Getting the intent right</a></li>
+          <li><a href="#the-skills-stack">The skills stack</a></li>
+          <li><a href="#turn-rules-into-checks">Turn rules into checks</a></li>
+          <li><a href="#how-i-actually-work-now">How I actually work now</a></li>
+          <li><a href="#agent-flow-seeing-the-whole-herd">Agent Flow: seeing the whole herd</a></li>
+          <li><a href="#pull-requests-merge-risk-and-the-pr-stack">Pull requests: merge risk and the PR stack</a></li>
+          <li><a href="#schedules-the-jobs-nobody-remembers-to-do">Schedules: the jobs nobody remembers to do</a></li>
+          <li><a href="#formal-verification-without-java">Formal verification, without Java</a></li>
+          <li><a href="#the-whole-factory-at-a-glance">The whole factory at a glance</a></li>
+          <li><a href="#whats-next">What&#39;s next</a></li>
+        </ol>
+      </nav>
+<h2 id="two-ends-of-the-spectrum">Two ends of the spectrum<a class="anchor" href="#two-ends-of-the-spectrum" aria-label="Link to this section">#</a></h2>
 <p>We&#39;re at a point where software engineering has two ends of the spectrum. On one end there are huge companies who are only just getting <a href="https://docs.claude.com/en/docs/claude-code/overview">Claude Code</a> access and starting to use the CLI. They&#39;re stuck in a weird pit between the &quot;old way&quot; of hand-writing code and reviewing PRs rigorously. On the other end there are startups, scale-ups and even large tech companies moving incredibly fast, pushing out thousands of PRs a month and not even reviewing the code.</p>
 <p>What fills the gap is apparently the &quot;software factory&quot;, which everyone (on X at least) is talking about. Here I&#39;ll walk through my own setup, and how I&#39;ve been building (and iterating on) a factory of my own.</p>
-<h2>From IDE to ADE</h2>
+<h2 id="from-ide-to-ade">From IDE to ADE<a class="anchor" href="#from-ide-to-ade" aria-label="Link to this section">#</a></h2>
 <p>I&#39;ve tried a few different tools and systems. Right now there&#39;s a bit of a shift away from running the Claude Code or <a href="https://github.com/openai/codex">Codex</a> CLI in a multi-pane terminal (which was itself the original &quot;crazy&quot; shift away from the IDE) towards dedicated apps for orchestrating agents. I&#39;ve tried a couple of those and think they were a good experience, but I&#39;ve also tried some more advanced multi-pane setups.</p>
 <p>If you&#39;ve already converted from an IDE user to an ADE user (agent development environment) and don&#39;t care much about looking at the code day to day (like me), feel free to skip this part. If not, the conclusion is simple. For most general software engineering, like web dev or full stack TypeScript projects, you don&#39;t need to be looking at the code and you don&#39;t need to be writing it by hand.</p>
 <p>TypeScript is good here because the type system lets the models basically verify whether their code works (compiles), and if it does there&#39;s a good chance it&#39;s right. That was the original thinking anyway. At this point I think the models are so good at popular languages that you just don&#39;t need to be checking the code for bugs at all. The main concerns are whether your intent is captured well enough, and whether someone or something is reviewing the code to catch issues. Both can be handled just by talking to the agent.</p>
-<h2>Getting the intent right</h2>
+<h2 id="getting-the-intent-right">Getting the intent right<a class="anchor" href="#getting-the-intent-right" aria-label="Link to this section">#</a></h2>
 <p>In my experience intent can be clarified in two ways.</p>
 <ol>
 <li><strong>You know pretty well what you want.</strong> Then get the agent to interview you. Matt Pocock&#39;s <a href="https://github.com/mattpocock/skills">grill-me</a> skill does exactly this. My version is called <code>grilling</code>: it asks its questions in batched rounds until there&#39;s no open decision left, so you answer five things at once rather than one at a time.</li>
 <li><strong>You don&#39;t actually have all the answers yet.</strong> Then just get the agent started. Ask for a couple of variants, look at them, and iterate by giving it feedback. The <code>prototype</code> skill builds throwaway code for this, either a logic sketch or a few UI options side by side, so you&#39;re reacting to something real instead of describing it in the abstract.</li>
 </ol>
 <p>A small one I use a lot is <code>in-your-own-words</code>, which makes the agent restate what it thinks I&#39;m trying to do before it starts. It catches a surprising number of misunderstandings for about ten seconds of reading.</p>
-<h2>The skills stack</h2>
+<h2 id="the-skills-stack">The skills stack<a class="anchor" href="#the-skills-stack" aria-label="Link to this section">#</a></h2>
 <p>Skills are where most of the &quot;factory&quot; actually lives. A skill is just a Markdown file that tells the agent how to do one kind of task, and it loads by itself when a task matches its description. I keep mine in one repo, <a href="https://github.com/rk68/rstack">rstack</a>, and an install script links them into both Claude Code and Codex, so every agent works the same way regardless of model.</p>
 <p>Most of them are adapted from three open source sets, with my own on top:</p>
 <div class="table-wrap"><table>
@@ -79,7 +96,7 @@
 </tbody></table>
 </div><p>On top of the skills there&#39;s a global rules file that every agent reads. The most useful part of it is a short list of <strong>stop points</strong>: the only things an agent has to ask me about, like changing a shared contract, deleting something it didn&#39;t create, spending money, deploying, or merging a PR. Everything else it decides itself and tells me what it decided. That one list removed most of the &quot;should I continue?&quot; interruptions.</p>
 <p>There&#39;s also a git guardrails hook that blocks commands that lose work or touch production (<code>git reset --hard</code>, force pushes, <code>convex deploy</code> and so on). The agent sees why it was blocked and asks me to run the command myself if I really want to.</p>
-<h2>Turn rules into checks</h2>
+<h2 id="turn-rules-into-checks">Turn rules into checks<a class="anchor" href="#turn-rules-into-checks" aria-label="Link to this section">#</a></h2>
 <p>A rule in a skill is a request. A lint rule is a fact. Wherever I can, I move a rule out of the prose and into a check the agent can run locally or that CI runs, so it gets instant feedback instead of hoping it remembered.</p>
 <ul>
 <li><strong>A local factory check.</strong> One script runs the repo&#39;s ESLint rules, including the official <a href="https://github.com/convex/agent-skills">Convex ESLint rules</a> and our own custom ones, against a baseline of known issues. Agents must get exit code 0 before they report work as done, so a new violation can&#39;t sneak in.</li>
@@ -88,7 +105,7 @@
 <li><strong>Run CI locally, push once.</strong> Every push starts paid CI runners, so the skills run the same checks locally and push once at the end.</li>
 </ul>
 <p>The pattern I keep coming back to: if I&#39;m correcting the same thing in review, it should be a check by next week.</p>
-<h2>How I actually work now</h2>
+<h2 id="how-i-actually-work-now">How I actually work now<a class="anchor" href="#how-i-actually-work-now" aria-label="Link to this section">#</a></h2>
 <p>One thing I&#39;ve concluded is that closed source ADEs are no good. Agents can build pretty much any piece of software these days, so you should be personalising your ADE. I&#39;d bet money that your use of agents and your tasks are different to mine, so it helps to have your own visualisations and the information you care about at a glance. That&#39;s why I don&#39;t bother with closed source or restrictive dev tools. Open source is really the way to go.</p>
 <p>I really enjoyed <a href="https://github.com/getpaseo/paseo">Paseo</a>, thanks to its mobile app and its worktrees feature for orchestrating multiple agents. Building plugins for it was smooth too, so I could add features like custom PR stacking and merging that fit how I specifically orchestrate agents.</p>
 <p>I&#39;ve since been having a lot of fun with <a href="https://herdr.dev">Herdr</a>. It&#39;s seemingly a regression back to terminal and CLI style orchestration, but with mods (its plugins), the ability to build proper visualisations, and a lot of flexibility generally. Its core runs every agent in a terminal that stays alive when the window closes, and a CLI (<code>hc</code>) lets one agent start, message and wait on others.</p>
@@ -113,7 +130,7 @@
 <img src="../media/blog/agentic-ade/herdr.png" alt="Herdr with a terminal, the contribution squares, a PR diff, Agent Flow and the PR panel" loading="lazy">
 </figure>
 
-<h2>Agent Flow: seeing the whole herd</h2>
+<h2 id="agent-flow-seeing-the-whole-herd">Agent Flow: seeing the whole herd<a class="anchor" href="#agent-flow-seeing-the-whole-herd" aria-label="Link to this section">#</a></h2>
 <p>The mod I look at most is Agent Flow. It reads Herdr&#39;s terminals plus each agent&#39;s own session log, so it knows the model, the tools being called and the subagents running inside each Claude Code or Codex process. It has seven views:</p>
 <ul>
 <li><strong>Diagram:</strong> who delegated what to whom, and what came back.</li>
@@ -136,7 +153,7 @@
 <figcaption>The Map and Timeline views.</figcaption>
 </figure>
 
-<h2>Pull requests: merge risk and the PR stack</h2>
+<h2 id="pull-requests-merge-risk-and-the-pr-stack">Pull requests: merge risk and the PR stack<a class="anchor" href="#pull-requests-merge-risk-and-the-pr-stack" aria-label="Link to this section">#</a></h2>
 <p>Recently I added a merge risk classification to every PR: low, medium or high. A small script in the <code>merge-risk</code> skill scores the diff on its size, the sensitive paths it touches (schema and migrations, auth, CI and deploy config, payments, backend, dependencies) and whether code changed with no test changes. The agent writes the result onto the PR as a <code>risk:high</code> style label and a block in the PR&#39;s Risk section. The PR Stack panel imports the same script, so the panel and the agents always agree.</p>
 <p>The level decides how much review a PR gets:</p>
 <div class="table-wrap"><table>
@@ -182,7 +199,7 @@
 <img src="../media/blog/agentic-ade/pr-diff.png" alt="The PR Diff pane, with a file list, the diff and a Viewed box per file" loading="lazy">
 </figure>
 
-<h2>Schedules: the jobs nobody remembers to do</h2>
+<h2 id="schedules-the-jobs-nobody-remembers-to-do">Schedules: the jobs nobody remembers to do<a class="anchor" href="#schedules-the-jobs-nobody-remembers-to-do" aria-label="Link to this section">#</a></h2>
 <p>Some of the most useful agent work is boring and recurring: checking for flaky tests, updating documentation, and making sure the repo hasn&#39;t drifted from the file structure and import structure you intended. Herdr has no scheduler of its own, so I built a Schedules mod. Each job is a folder, a cadence (hourly, daily or weekly at a set time) and a prompt, and it starts an agent at that time. A run that was due while the app was closed starts once when it next opens.</p>
 <p>The ones I run on our main repo right now:</p>
 <ul>
@@ -191,7 +208,7 @@
 <li><strong>Verification upkeep, weekly (next on the list).</strong> Keeps the formal models in the next section in step with the code.</li>
 </ul>
 <p>The nice thing about running these as agents instead of cron scripts is that they can fix what they find, and they report in plain English when there&#39;s nothing to do.</p>
-<h2>Formal verification, without Java</h2>
+<h2 id="formal-verification-without-java">Formal verification, without Java<a class="anchor" href="#formal-verification-without-java" aria-label="Link to this section">#</a></h2>
 <p>I don&#39;t know much about formal verification. I only heard about it from <a href="https://x.com/poteto/status/2102050467505430555">this video by poteto on X</a>.</p>
 <p>pstack comes with formal verification skills built on <a href="https://lamport.azurewebsites.net/tla/tla.html">TLA+</a>: pick the part of the code where a bug costs the most and tests reach the least, model it, and let a model checker try every possible order of events. I liked the idea, but we&#39;re a TypeScript monorepo, and TLA+ needs Java and its own language. So I tried a TypeScript version first.</p>
 <p>The model checker itself is about a hundred lines of TypeScript. You describe the system as states and steps (one step per mutation, scheduled function or outside event), write the rules as invariants, and it explores every reachable state breadth first. If a rule breaks, it gives you the shortest sequence of events that breaks it, plus a statechart. Node runs it directly, so there&#39;s nothing to install.</p>
@@ -199,7 +216,7 @@
 <p>Then I replayed the exact trace as a <a href="https://docs.convex.dev/testing/convex-test">convex-test</a> case against the real code. It turned out the workflow library finishes a run and calls its callback in the same transaction, so the gap the model assumed never happens. The model was wrong, not the code. I fixed the model and all five rules held.</p>
 <p>That&#39;s the loop I&#39;d recommend: the model raises a suspicion cheaply, and a real test settles it. Both outcomes are worth knowing. If your models outgrow about a million states, <a href="https://github.com/informalsystems/quint">Quint</a> is a TypeScript-like spec language whose simulator runs in Node, and <a href="https://github.com/dubzzz/fast-check">fast-check</a> can run model-based tests that tie a model to the real code.</p>
 <p>The statechart renders in the Markdown viewer and re-renders on save, so I can keep it open in a small pane and watch it change as the model does. A proper mod for it is next, with the verification upkeep running on a schedule.</p>
-<h2>The whole factory at a glance</h2>
+<h2 id="the-whole-factory-at-a-glance">The whole factory at a glance<a class="anchor" href="#the-whole-factory-at-a-glance" aria-label="Link to this section">#</a></h2>
 <p>Here&#39;s how all of it fits together so far. Solid arrows are the path a change takes from idea to production. Dotted arrows are the feedback loops that keep improving the factory itself.</p>
 <pre class="mermaid">flowchart TD
   idea[Idea or ticket] --&gt; intent{Know exactly what you want?}
@@ -232,7 +249,7 @@
   flow -.-&gt;|repeated failure| correct
   correct -.-&gt; checks
   sched -.-&gt;|draft PRs and proposals| pr</pre>
-<h2>What&#39;s next</h2>
+<h2 id="whats-next">What&#39;s next<a class="anchor" href="#whats-next" aria-label="Link to this section">#</a></h2>
 <p>The whole point of building it this way is that whenever a constant failure point shows up, I can fix the factory itself rather than working around it. The next few on my list:</p>
 <ul>
 <li>A statechart panel that keeps the models of our application&#39;s state machines in view, with the verification upkeep updating them on a daily schedule.</li>

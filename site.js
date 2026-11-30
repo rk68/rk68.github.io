@@ -51,5 +51,28 @@
     });
     label();
     document.querySelector('header nav').append(toggle);
+
+    // Each code block in a post gets a copy button. The wrapper keeps the button still while the code scrolls sideways.
+    for (const code of document.querySelectorAll('.post pre:not(.mermaid) > code')) {
+      const pre = code.parentElement;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.before(wrap);
+      wrap.append(pre);
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'copy-code';
+      copy.textContent = 'Copy';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          copy.textContent = 'Copied';
+        } catch {
+          copy.textContent = 'Copy failed';
+        }
+        setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+      });
+      wrap.append(copy);
+    }
   });
 })();

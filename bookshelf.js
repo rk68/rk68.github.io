@@ -1,4 +1,4 @@
-import { categories } from "/books.mjs?v=09d20e46";
+import { categories } from "/books.mjs?v=594f3707";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book turns the box so the cover faces the reader.
@@ -31,15 +31,21 @@ function render(book) {
       <span class="cover"><span class="cover-title">${esc(book.title)}</span><span class="cover-author">${esc(book.author)}</span></span>
     </span>
   </button>`;
-  // A downloaded cover image replaces the drawn cover. Without one, the drawn cover stays.
+  li.book = book;
+  return li;
+}
+
+// A downloaded cover image replaces the drawn cover. Without one, the drawn cover stays. Covers load
+// when a book is pointed at, focused or opened, so the page does not fetch every cover up front.
+function loadCover(li) {
+  if (li.coverRequested) return;
+  li.coverRequested = true;
   const img = new Image();
   img.className = "cover-img";
   img.alt = "";
   img.decoding = "async";
   img.onload = () => li.querySelector(".cover").append(img);
-  img.src = `/media/books/${book.slug}.jpg`;
-  li.book = book;
-  return li;
+  img.src = `/media/books/${li.book.slug}.webp`;
 }
 
 // One shelf, laid out in rows. A labelled divider starts each category. Each row keeps an empty
@@ -64,10 +70,20 @@ for (const category of categories) {
     items.push(li);
   }
 }
+// Stats count the books I have read. The one I am reading and the ones I want to read are listed after.
+const all = categories.flatMap((c) => c.books.map((book) => ({ book, upcoming: c.upcoming })));
+const read = all.filter(({ book, upcoming }) => !upcoming && !book.reading).map(({ book }) => book);
+const reading = all.filter(({ book }) => book.reading).length;
+const wanted = all.filter(({ upcoming }) => upcoming).length;
+const pages = Math.round(read.reduce((n, b) => n + b.pages, 0) / 100) * 100;
+const stats = document.createElement("p");
+stats.className = "shelf-stats muted";
+stats.textContent = [`${read.length} books read`, `about ${pages.toLocaleString("en-GB")} pages`, reading && `${reading} reading`, wanted && `${wanted} to read`].filter(Boolean).join(" · ");
+
 const caption = document.createElement("p");
 caption.className = "shelf-caption";
 caption.setAttribute("aria-live", "polite");
-root.append(shelf, caption);
+root.append(stats, shelf, caption);
 
 const GAP = 3; // px between items, as set in style.css
 let laidOutWidth = 0;
@@ -125,6 +141,7 @@ function select(li) {
   // The address names the open book, so a link to /bookshelf.html#<slug> opens that book.
   history.replaceState(null, "", current ? `#${current.book.slug}` : location.pathname);
   if (!current) return;
+  loadCover(current);
   const { book } = current;
   current.classList.add("open");
   current.querySelector("button").setAttribute("aria-expanded", "true");
@@ -141,6 +158,23 @@ root.addEventListener("click", (e) => {
   const li = e.target.closest(".book");
   if (li) select(li);
 });
+for (const type of ["pointerover", "focusin"]) {
+  root.addEventListener(type, (e) => {
+    const li = e.target.closest(".book");
+    if (li) loadCover(li);
+  });
+}
+
+// Left and right arrows open the previous or next book, from the open or focused one.
+const books = items.filter((it) => it.book);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && current) select(current);
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const from = current ?? document.activeElement?.closest?.(".book");
+  if (!from) return;
+  const next = books[books.indexOf(from) + (e.key === "ArrowRight" ? 1 : -1)];
+  if (!next) return;
+  e.preventDefault();
+  select(next);
+  next.querySelector("button").focus();
 });
