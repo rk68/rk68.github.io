@@ -2,6 +2,7 @@
 title: My actual agentic software development environment
 date: 2026-11-19
 image: /media/blog/agentic-ade/thumb.webp
+og: /media/og/agentic-ade.jpg
 summary: How I run a herd of Claude Code and Codex agents in Herdr, the skills and checks behind them, and the software factory I'm building around it.
 ---
 
@@ -84,7 +85,7 @@ My day looks like this. I keep my orchestrator agent's pane open at all times. I
 I also keep a small Claude pane open on the side. Whenever I spot something or have an idea for a new mod, plugin or other feature for my ADE (which is actually quite often), I build it there without disturbing the orchestrator. Most of corral started life in that side pane.
 
 <figure>
-<img src="../media/blog/agentic-ade/herdr.png" alt="Herdr with a terminal, the contribution squares, a PR diff, Agent Flow and the PR panel" loading="lazy">
+<img src="../media/blog/agentic-ade/herdr.webp" alt="Herdr with a terminal, the contribution squares, a PR diff, Agent Flow and the PR panel" loading="lazy">
 </figure>
 
 ## Agent Flow: seeing the whole herd
@@ -108,8 +109,8 @@ It also flags agents that **look stuck**: the same call failing three times, the
 Lanes and the stuck flags are where I spot processes that need investigating. If one agent keeps failing the same tool call, that's usually a sign I need a new skill or a check, so I hand it to the `correct` skill and it becomes a guardrail rather than a recurring annoyance.
 
 <figure class="pair">
-<img src="../media/blog/agentic-ade/agent-flow-map.png" alt="Agent Flow's Map view" loading="lazy">
-<img src="../media/blog/agentic-ade/agent-flow-timeline.png" alt="Agent Flow's Timeline view" loading="lazy">
+<img src="../media/blog/agentic-ade/agent-flow-map.webp" alt="Agent Flow's Map view" loading="lazy">
+<img src="../media/blog/agentic-ade/agent-flow-timeline.webp" alt="Agent Flow's Timeline view" loading="lazy">
 <figcaption>The Map and Timeline views.</figcaption>
 </figure>
 
@@ -140,7 +141,7 @@ The PR Stack panel is where all of this comes together:
 Clicking a PR's file count opens PR Diff, a pane for reading the diff file by file. Each file has GitHub's own "Viewed" box, so ticking a file in Herdr shows on GitHub too.
 
 <figure>
-<img src="../media/blog/agentic-ade/pr-diff.png" alt="The PR Diff pane, with a file list, the diff and a Viewed box per file" loading="lazy">
+<img src="../media/blog/agentic-ade/pr-diff.webp" alt="The PR Diff pane, with a file list, the diff and a Viewed box per file" loading="lazy">
 </figure>
 
 ## Schedules: the jobs nobody remembers to do

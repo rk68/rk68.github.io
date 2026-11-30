@@ -91,19 +91,21 @@ function layout() {
   const width = shelf.clientWidth;
   if (width === laidOutWidth) return;
   laidOutWidth = width;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  // Rows are zoomed by --shelf-scale, so one rem inside a row is that much narrower on screen.
+  const scale = parseFloat(getComputedStyle(shelf).getPropertyValue("--shelf-scale")) || 1;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) * scale;
   const limit = width - reserve * rem;
   const rows = [[]];
   let used = 0;
   for (const item of items) {
-    const w = item.width * rem + GAP;
+    const w = item.width * rem + GAP * scale;
     let row = rows.at(-1);
     if (row.length && used + w > limit) {
       // A divider never ends a row: it moves down with its first book.
       const carry = row.at(-1).classList.contains("divider") ? [row.pop()] : [];
       rows.push(carry);
       row = carry;
-      used = carry.reduce((n, it) => n + it.width * rem + GAP, 0);
+      used = carry.reduce((n, it) => n + it.width * rem + GAP * scale, 0);
     }
     row.push(item);
     used += w;

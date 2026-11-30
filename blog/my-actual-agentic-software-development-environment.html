@@ -12,13 +12,13 @@
   <meta property="og:title" content="My actual agentic software development environment">
   <meta property="og:description" content="How I run a herd of Claude Code and Codex agents in Herdr, the skills and checks behind them, and the software factory I'm building around it.">
   <meta property="og:url" content="https://rk68.github.io/blog/my-actual-agentic-software-development-environment.html">
-  <meta property="og:image" content="https://rk68.github.io/media/og/default.jpg">
+  <meta property="og:image" content="https://rk68.github.io/media/og/agentic-ade.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#fff9ed">
   <link rel="icon" href="/favicon.svg?v=ef18f627" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=f3c1ef37">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=7a21a701">
+  <link rel="stylesheet" href="/style.css?v=c11cdc4a">
   <script src="/site.js?v=63b6773d"></script>
 </head>
 <body>
@@ -120,14 +120,14 @@
 <li><strong>A Markdown viewer and a file browser,</strong> so specs, plans and statecharts open beside the terminal.</li>
 </ul>
 <figure>
-<video src="../media/blog/agentic-ade/demo.mp4" poster="../media/blog/agentic-ade/demo-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+<video width="1920" height="1020" src="../media/blog/agentic-ade/demo.mp4" poster="../media/blog/agentic-ade/demo-poster.jpg" controls muted loop playsinline preload="metadata"></video>
 <figcaption>A 30-second walkthrough of corral, with a Claude Code session and a Codex session making small changes to an example repo.</figcaption>
 </figure>
 
 <p>My day looks like this. I keep my orchestrator agent&#39;s pane open at all times. I often have around ten subagents across Claude Code and Codex running at once, all managed by that one orchestrator: writing code, reviewing PRs, making fixes, watching CI and deployments, and doing research on the web. The orchestrator raises any decisions to me as needed. Each subagent works in its own git worktree, so they never step on each other.</p>
 <p>I also keep a small Claude pane open on the side. Whenever I spot something or have an idea for a new mod, plugin or other feature for my ADE (which is actually quite often), I build it there without disturbing the orchestrator. Most of corral started life in that side pane.</p>
 <figure>
-<img src="../media/blog/agentic-ade/herdr.png" alt="Herdr with a terminal, the contribution squares, a PR diff, Agent Flow and the PR panel" loading="lazy">
+<img width="2349" height="1248" src="../media/blog/agentic-ade/herdr.webp" alt="Herdr with a terminal, the contribution squares, a PR diff, Agent Flow and the PR panel" loading="lazy">
 </figure>
 
 <h2 id="agent-flow-seeing-the-whole-herd">Agent Flow: seeing the whole herd<a class="anchor" href="#agent-flow-seeing-the-whole-herd" aria-label="Link to this section">#</a></h2>
@@ -141,15 +141,15 @@
 <li><strong>Cost:</strong> spend per agent, including subagents, against the share of my weekly plan limit, plus cache health. A cache miss (where an agent pays to write its whole context again) shows as a marker, with the likely reason, like a model switch or a long idle gap.</li>
 </ul>
 <figure>
-<img src="../media/blog/agentic-ade/agent-flow.gif" alt="Agent Flow's States view, with dots running along the lines while agents work" loading="lazy">
+<img width="1200" height="784" src="../media/blog/agentic-ade/agent-flow.gif" alt="Agent Flow's States view, with dots running along the lines while agents work" loading="lazy">
 <figcaption>The States view, here on Agent Flow's built-in example data.</figcaption>
 </figure>
 
 <p>It also flags agents that <strong>look stuck</strong>: the same call failing three times, the same call looping, a tool hanging for 15 minutes, lots of tool calls with no edits for 20 minutes, repeated context resets, or repeated permission denials.</p>
 <p>Lanes and the stuck flags are where I spot processes that need investigating. If one agent keeps failing the same tool call, that&#39;s usually a sign I need a new skill or a check, so I hand it to the <code>correct</code> skill and it becomes a guardrail rather than a recurring annoyance.</p>
 <figure class="pair">
-<img src="../media/blog/agentic-ade/agent-flow-map.png" alt="Agent Flow's Map view" loading="lazy">
-<img src="../media/blog/agentic-ade/agent-flow-timeline.png" alt="Agent Flow's Timeline view" loading="lazy">
+<img width="1794" height="1172" src="../media/blog/agentic-ade/agent-flow-map.webp" alt="Agent Flow's Map view" loading="lazy">
+<img width="1794" height="1172" src="../media/blog/agentic-ade/agent-flow-timeline.webp" alt="Agent Flow's Timeline view" loading="lazy">
 <figcaption>The Map and Timeline views.</figcaption>
 </figure>
 
@@ -196,7 +196,7 @@
 </ul>
 <p>Clicking a PR&#39;s file count opens PR Diff, a pane for reading the diff file by file. Each file has GitHub&#39;s own &quot;Viewed&quot; box, so ticking a file in Herdr shows on GitHub too.</p>
 <figure>
-<img src="../media/blog/agentic-ade/pr-diff.png" alt="The PR Diff pane, with a file list, the diff and a Viewed box per file" loading="lazy">
+<img width="891" height="787" src="../media/blog/agentic-ade/pr-diff.webp" alt="The PR Diff pane, with a file list, the diff and a Viewed box per file" loading="lazy">
 </figure>
 
 <h2 id="schedules-the-jobs-nobody-remembers-to-do">Schedules: the jobs nobody remembers to do<a class="anchor" href="#schedules-the-jobs-nobody-remembers-to-do" aria-label="Link to this section">#</a></h2>

@@ -1,10 +1,10 @@
 // Builds the blog from blog/posts/*.md: one page per post at blog/<name>.html, and the list at
 // blog.html, plus the RSS feed at feed.xml. A post starts with front matter (title, date, summary,
-// and an optional image for the list). It also puts the newest post in the Recent list on the home
+// an optional image for the list, and an optional og image, 1200x630, for link previews). It also puts the newest post in the Recent list on the home
 // page. scripts/build.mjs runs it, then stamps cache versions. Run after editing a post:
 //   node scripts/build.mjs
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { marked } from "./marked.js";
 
@@ -29,7 +29,7 @@ const shortDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", 
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // `title` is the bare name. The browser tab adds the site name, the link preview does not.
-function page({ title, description, path, type = "website", body, extra = "" }) {
+function page({ title, description, path, type = "website", og = "/media/og/default.jpg", body, extra = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -44,7 +44,7 @@ function page({ title, description, path, type = "website", body, extra = "" }) 
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${SITE}${path}">
-  <meta property="og:image" content="${SITE}/media/og/default.jpg">
+  <meta property="og:image" content="${SITE}${og}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#fff9ed">
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
@@ -103,11 +103,44 @@ function sections(markdown) {
   });
 }
 
+// Width and height of a PNG, GIF, JPEG or WebP file, read from its header.
+function imageSize(buf) {
+  if (buf.toString("ascii", 1, 4) === "PNG") return [buf.readUInt32BE(16), buf.readUInt32BE(20)];
+  if (buf.toString("ascii", 0, 3) === "GIF") return [buf.readUInt16LE(6), buf.readUInt16LE(8)];
+  if (buf.toString("ascii", 8, 12) === "WEBP") {
+    const chunk = buf.toString("ascii", 12, 16);
+    if (chunk === "VP8X") return [buf.readUIntLE(24, 3) + 1, buf.readUIntLE(27, 3) + 1];
+    if (chunk === "VP8L") { const b = buf.readUInt32LE(21); return [(b & 0x3fff) + 1, ((b >> 14) & 0x3fff) + 1]; }
+    if (chunk === "VP8 ") return [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    for (let i = 2; i < buf.length; ) {
+      const marker = buf[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  throw new Error("unknown image format");
+}
+
+// Images and videos in a post get width and height, so the page does not jump as they load. A video
+// takes its size from its poster.
+function addSizes(html, file) {
+  return html.replace(/<(img|video)\b[^>]*>/g, (tag, name) => {
+    const attrs = tag.match(name === "video" ? /\sposter="([^"]+)"/ : /\ssrc="([^"]+)"/);
+    if (/\swidth=/.test(tag) || !attrs || /^https?:/.test(attrs[1])) return tag;
+    const path = attrs[1].startsWith("/") ? join(ROOT, attrs[1]) : resolve(ROOT, "blog", attrs[1]);
+    let size;
+    try { size = imageSize(readFileSync(path)); } catch (err) { throw new Error(`${file}: ${attrs[1]}: ${err.message}`); }
+    return tag.replace(/^<(img|video)/, `<$1 width="${size[0]}" height="${size[1]}"`);
+  });
+}
+
 const posts = readdirSync(POSTS).filter((f) => f.endsWith(".md")).map(parse).sort((a, b) => b.date.localeCompare(a.date));
 for (const post of posts) {
   const heads = sections(post.markdown);
   headingIds = heads.map((h) => h.id);
-  const html = marked.parse(post.markdown, { renderer, gfm: true });
+  const html = addSizes(marked.parse(post.markdown, { renderer, gfm: true }), post.name);
   const h2s = heads.filter((h) => h.depth === 2);
   const toc = h2s.length < 3 ? "" : `      <nav class="toc" aria-label="Contents">
         <p class="toc-title">Contents</p>
@@ -123,7 +156,7 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}
 ${toc}${html}
     </article>`;
   writeFileSync(join(ROOT, "blog", `${post.name}.html`), page({
-    title: post.title, description: post.summary, path: `/blog/${post.name}.html`, type: "article", body,
+    title: post.title, description: post.summary, path: `/blog/${post.name}.html`, type: "article", og: post.og, body,
     extra: post.markdown.includes("```mermaid") ? `\n  ${MERMAID}` : "",
   }));
 }
@@ -139,7 +172,8 @@ const list = posts.map((p) => `      <li>
         <div class="muted"><time datetime="${p.date}">${longDate(p.date)}</time><br>${minutes(p.markdown)} min read</div>
       </li>`).join("\n");
 writeFileSync(join(ROOT, "blog.html"), page({
-  title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html",
+  // The blog list's link preview shows the newest post's image.
+  title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html", og: posts[0].og,
   body: `    <h1>Blog</h1>
     <p class="muted"><a href="/feed.xml">RSS feed</a></p>
     <ul class="items link-rows">
