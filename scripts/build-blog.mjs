@@ -62,6 +62,7 @@ function page({ title, description, path, type = "website", og = "/media/og/defa
 ${body}
   </main>
   <footer><div data-contacts></div></footer>${extra}
+  <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1d3c0c6d1e2d470d8ef8dece7f6b7ff4"}'></script>
 </body>
 </html>
 `;
