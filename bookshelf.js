@@ -1,4 +1,4 @@
-import { categories } from "/books.mjs?v=c2f9bc4d";
+import { categories } from "/books.mjs?v=1692d7f3";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book turns the box so the cover faces the reader.
@@ -84,7 +84,7 @@ stats.textContent = [`${read.length} books read`, `about ${pages.toLocaleString(
 const caption = document.createElement("p");
 caption.className = "shelf-caption";
 caption.setAttribute("aria-live", "polite");
-root.append(stats, shelf, caption);
+root.replaceChildren(stats, shelf, caption); // drops the plain list the page ships with
 
 const GAP = 3; // px between items, as set in style.css
 let laidOutWidth = 0;

@@ -1,6 +1,8 @@
 (() => {
   // Loaded in <head> without defer, so the mode is set before the first paint and the page never flashes.
   const root = document.documentElement;
+  // Pages that swap plain HTML for a scripted view hide the plain version under .js, so it never flashes.
+  root.classList.add('js');
   function setMode(mode) {
     root.dataset.mode = mode;
     root.style.colorScheme = mode;

@@ -110,6 +110,9 @@ footer { margin-top: 4rem; padding: 1rem 0 2rem; border-top: 1px solid var(--rul
 .recent li > :last-child { font-size: .875rem; white-space: nowrap; }
 .recent-kind { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
 .recent .title:hover { text-decoration: underline; }
+/* A note preview sits on its own line under the title, after the date in the markup. */
+.recent li > .recent-note { grid-column: 2 / -1; margin: -.6rem 0 0; font-size: .875rem; white-space: normal; }
+.recent-note a { white-space: nowrap; }
 .painting { position: relative; margin: 0; }
 .painting img { display: block; width: 100%; height: auto; }
 /* Chalk inscription rising across the lower right corner, part on the painting and part on the
@@ -351,6 +354,12 @@ h2 { margin: 2.75rem 0 .75rem; }
 /* The caption stays in view at the bottom of the window while the shelf is on screen. */
 .shelf-caption { position: sticky; bottom: 0; min-height: 2.9em; margin: 0; padding: .9rem 0 .6rem; background: var(--paper); font-size: .875rem; }
 .shelf-note { display: block; margin-top: .2rem; max-width: 40rem; color: var(--ink); }
+/* The plain list the bookshelf page ships with, shown only without JavaScript. */
+.js .shelf-list { display: none; }
+.shelf-list ul { padding-left: 1.2rem; }
+.shelf-list li { margin: .35rem 0; }
+.shelf-list cite { font-style: normal; }
+.shelf-list p { margin: .15rem 0 0; max-width: 40rem; }
 
 /* Blog posts and project pages. */
 .post { max-width: 45rem; }

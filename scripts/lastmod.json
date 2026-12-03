@@ -1,0 +1,46 @@
+{
+  "blog.html": {
+    "hash": "7298443d",
+    "lastmod": "2026-11-30"
+  },
+  "blog/my-actual-agentic-software-development-environment.html": {
+    "hash": "31bb665b",
+    "lastmod": "2026-12-03"
+  },
+  "bookshelf.html": {
+    "hash": "aec5fefd",
+    "lastmod": "2026-12-03"
+  },
+  "index.html": {
+    "hash": "027c903e",
+    "lastmod": "2026-12-03"
+  },
+  "projects.html": {
+    "hash": "617cdb02",
+    "lastmod": "2026-11-30"
+  },
+  "projects/corral.html": {
+    "hash": "2434521e",
+    "lastmod": "2026-11-30"
+  },
+  "projects/halo.html": {
+    "hash": "21e8a2c8",
+    "lastmod": "2026-11-30"
+  },
+  "projects/hypa-rag.html": {
+    "hash": "68f29956",
+    "lastmod": "2026-11-30"
+  },
+  "projects/rstack.html": {
+    "hash": "4312a92b",
+    "lastmod": "2026-11-30"
+  },
+  "projects/trustworthy-ai-hackathon.html": {
+    "hash": "c693a058",
+    "lastmod": "2026-11-30"
+  },
+  "research.html": {
+    "hash": "4311d28e",
+    "lastmod": "2026-11-30"
+  }
+}

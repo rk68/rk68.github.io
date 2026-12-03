@@ -6,7 +6,8 @@
 // serves the wrong edition. Books in a series pin covers that match. Books with the same `series`
 // stand at the same height, as one printing of a series does.
 // `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
-// book I am reading now. A category with `upcoming: true` holds books I have not read yet, and its
+// book I am reading now. `finished` is the date I finished a book, and the home page lists the latest
+// one. A category with `upcoming: true` holds books I have not read yet, and its
 // divider has its own style.
 export const categories = [
   {
@@ -77,7 +78,7 @@ export const categories = [
   {
     name: "Science fiction",
     books: [
-      { slug: "do-androids-dream-of-electric-sheep", title: "Do Androids Dream of Electric Sheep?", author: "Philip K. Dick", year: 1968, pages: 256, bg: "#e4e4e4", fg: "#1c1c1c", note: "Weirdly relevant today. The androids are caught by an empathy test, and it made me think about how much of AI alignment is really about empathy. Is empathy required for alignment, or can you have alignment without it?" },
+      { slug: "do-androids-dream-of-electric-sheep", title: "Do Androids Dream of Electric Sheep?", author: "Philip K. Dick", year: 1968, pages: 256, bg: "#e4e4e4", fg: "#1c1c1c", finished: "2026-12-03", note: "Weirdly relevant today. The androids are caught by an empathy test, and it made me think about how much of AI alignment is really about empathy. Is empathy required for alignment, or can you have alignment without it?" },
       { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, series: "three-body", cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6" },
       { slug: "the-dark-forest", title: "The Dark Forest", author: "Cixin Liu", year: 2008, pages: 512, series: "three-body", cover: "https://covers.openlibrary.org/b/id/12392944-L.jpg", bg: "#1b181a", fg: "#f4efe6" },
       { slug: "deaths-end", title: "Death's End", author: "Cixin Liu", year: 2010, pages: 604, series: "three-body", cover: "https://covers.openlibrary.org/b/id/10246599-L.jpg", bg: "#050305", fg: "#f4efe6" },

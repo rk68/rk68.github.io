@@ -1,7 +1,8 @@
 // Builds the blog from blog/posts/*.md: one page per post at blog/<name>.html, and the list at
 // blog.html, plus the RSS feed at feed.xml. A post starts with front matter (title, date, summary,
-// an optional image for the list, and an optional og image, 1200x630, for link previews). It also puts the newest post in the Recent list on the home
-// page. scripts/build.mjs runs it, then stamps cache versions. Run after editing a post:
+// an optional image for the list, an optional og image, 1200x630, for link previews, and an
+// optional updated date after a real revision). It also puts the newest post in the Recent list on
+// the home page. scripts/build.mjs runs it, then stamps cache versions. Run after editing a post:
 //   node scripts/build.mjs
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -29,7 +30,7 @@ const shortDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", 
 const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // `title` is the bare name. The browser tab adds the site name, the link preview does not.
-function page({ title, description, path, type = "website", og = "/media/og/default.jpg", body, extra = "" }) {
+function page({ title, description, path, type = "website", og = "/media/og/default.jpg", body, head = "", extra = "" }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -45,7 +46,7 @@ function page({ title, description, path, type = "website", og = "/media/og/defa
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${SITE}${path}">
   <meta property="og:image" content="${SITE}${og}">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:card" content="summary_large_image">${head}
   <meta name="theme-color" content="#fff9ed">
   <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -157,8 +158,20 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}
       <p class="post-lede">${esc(post.summary)}</p>
 ${toc}${html}
     </article>`;
+  // Search engines and link previews read the date and author from these tags.
+  const path = `/blog/${post.name}.html`;
+  const posting = {
+    "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.summary,
+    datePublished: post.date, dateModified: post.updated ?? post.date, url: `${SITE}${path}`, mainEntityOfPage: `${SITE}${path}`,
+    image: `${SITE}${post.og ?? "/media/og/default.jpg"}`, author: { "@type": "Person", name: "Rishi Kalra", url: `${SITE}/` },
+  };
+  const head = `
+  <meta property="article:published_time" content="${post.date}">${post.updated ? `
+  <meta property="article:modified_time" content="${post.updated}">` : ""}
+  <meta property="article:author" content="${SITE}/">
+  <script type="application/ld+json">${JSON.stringify(posting).replace(/</g, "\\u003c")}</script>`;
   writeFileSync(join(ROOT, "blog", `${post.name}.html`), page({
-    title: post.title, description: post.summary, path: `/blog/${post.name}.html`, type: "article", og: post.og, body,
+    title: post.title, description: post.summary, path, type: "article", og: post.og, body, head,
     extra: post.markdown.includes("```mermaid") ? `\n  ${MERMAID}` : "",
   }));
 }

@@ -18,9 +18,9 @@
   <link rel="icon" href="/favicon.svg?v=ef18f627" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=f3c1ef37">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v=5c9e27f0">
-  <script src="/site.js?v=c740056a"></script>
-  <script type="module" src="/bookshelf.js?v=b4d26fc8"></script>
+  <link rel="stylesheet" href="/style.css?v=9d5620fe">
+  <script src="/site.js?v=ac1132aa"></script>
+  <script type="module" src="/bookshelf.js?v=44b6edf7"></script>
 </head>
 <body>
   <header>
@@ -30,7 +30,90 @@
   <main>
     <h1>Bookshelf</h1>
     <p class="muted">Books I've read, am reading or want to read. Click one to take it off the shelf.</p>
-    <div data-shelves></div>
+    <div data-shelves>
+      <!-- shelf-list -->
+      <div class="shelf-list">
+      <h2>AI</h2>
+      <ul>
+        <li id="superintelligence"><cite>Superintelligence</cite> <span class="muted">Nick Bostrom, 2014</span></li>
+        <li id="the-thinking-machine"><cite>The Thinking Machine</cite> <span class="muted">Stephen Witt, 2025</span></li>
+        <li id="the-infinity-machine"><cite>The Infinity Machine</cite> <span class="muted">Sebastian Mallaby, 2026</span></li>
+        <li id="homo-deus"><cite>Homo Deus</cite> <span class="muted">Yuval Noah Harari, 2015</span></li>
+      </ul>
+      <h2>Startups</h2>
+      <ul>
+        <li id="zero-to-one"><cite>Zero to One</cite> <span class="muted">Peter Thiel with Blake Masters, 2014</span></li>
+        <li id="the-lean-startup"><cite>The Lean Startup</cite> <span class="muted">Eric Ries, 2011</span></li>
+        <li id="the-everything-store"><cite>The Everything Store</cite> <span class="muted">Brad Stone, 2013</span></li>
+        <li id="facebook-the-inside-story"><cite>Facebook: The Inside Story</cite> <span class="muted">Steven Levy, 2020</span></li>
+        <li id="bad-blood"><cite>Bad Blood</cite> <span class="muted">John Carreyrou, 2018</span></li>
+        <li id="liftoff"><cite>Liftoff</cite> <span class="muted">Eric Berger, 2021</span></li>
+        <li id="elon-musk-vance"><cite>Elon Musk</cite> <span class="muted">Ashlee Vance, 2015</span></li>
+      </ul>
+      <h2>Power</h2>
+      <ul>
+        <li id="the-technological-republic"><cite>The Technological Republic</cite> <span class="muted">Alexander C. Karp and Nicholas W. Zamiska, 2025</span></li>
+        <li id="permanent-record"><cite>Permanent Record</cite> <span class="muted">Edward Snowden, 2019</span></li>
+        <li id="the-age-of-surveillance-capitalism"><cite>The Age of Surveillance Capitalism</cite> <span class="muted">Shoshana Zuboff, 2019</span></li>
+        <li id="the-dead-hand"><cite>The Dead Hand</cite> <span class="muted">David E. Hoffman, 2009</span></li>
+        <li id="the-world-for-sale"><cite>The World for Sale</cite> <span class="muted">Javier Blas and Jack Farchy, 2021</span></li>
+      </ul>
+      <h2>History</h2>
+      <ul>
+        <li id="sapiens"><cite>Sapiens</cite> <span class="muted">Yuval Noah Harari, 2011</span></li>
+        <li id="why-nations-fail"><cite>Why Nations Fail</cite> <span class="muted">Daron Acemoglu and James A. Robinson, 2012</span></li>
+      </ul>
+      <h2>Markets</h2>
+      <ul>
+        <li id="the-misbehavior-of-markets"><cite>The Misbehavior of Markets</cite> <span class="muted">Benoit Mandelbrot and Richard L. Hudson, 2004</span></li>
+        <li id="a-man-for-all-markets"><cite>A Man for All Markets</cite> <span class="muted">Edward O. Thorp, 2017</span></li>
+        <li id="the-man-who-solved-the-market"><cite>The Man Who Solved the Market</cite> <span class="muted">Gregory Zuckerman, 2019</span></li>
+        <li id="irrational-exuberance"><cite>Irrational Exuberance</cite> <span class="muted">Robert J. Shiller, 2000</span></li>
+        <li id="the-psychology-of-money"><cite>The Psychology of Money</cite> <span class="muted">Morgan Housel, 2020</span></li>
+      </ul>
+      <h2>Uncertainty</h2>
+      <ul>
+        <li id="fooled-by-randomness"><cite>Fooled by Randomness</cite> <span class="muted">Nassim Nicholas Taleb, 2001</span></li>
+        <li id="the-black-swan"><cite>The Black Swan</cite> <span class="muted">Nassim Nicholas Taleb, 2007</span></li>
+        <li id="antifragile"><cite>Antifragile</cite> <span class="muted">Nassim Nicholas Taleb, 2012</span></li>
+      </ul>
+      <h2>Mind and body</h2>
+      <ul>
+        <li id="thinking-fast-and-slow"><cite>Thinking, Fast and Slow</cite> <span class="muted">Daniel Kahneman, 2011</span></li>
+        <li id="the-elephant-in-the-brain"><cite>The Elephant in the Brain</cite> <span class="muted">Kevin Simler and Robin Hanson, 2018</span></li>
+        <li id="range"><cite>Range</cite> <span class="muted">David Epstein, 2019</span></li>
+        <li id="why-we-sleep"><cite>Why We Sleep</cite> <span class="muted">Matthew Walker, 2017</span></li>
+      </ul>
+      <h2>Science fiction</h2>
+      <ul>
+        <li id="do-androids-dream-of-electric-sheep"><cite>Do Androids Dream of Electric Sheep?</cite> <span class="muted">Philip K. Dick, 1968</span><p>Weirdly relevant today. The androids are caught by an empathy test, and it made me think about how much of AI alignment is really about empathy. Is empathy required for alignment, or can you have alignment without it?</p></li>
+        <li id="the-three-body-problem"><cite>The Three-Body Problem</cite> <span class="muted">Cixin Liu, 2008</span></li>
+        <li id="the-dark-forest"><cite>The Dark Forest</cite> <span class="muted">Cixin Liu, 2008</span></li>
+        <li id="deaths-end"><cite>Death's End</cite> <span class="muted">Cixin Liu, 2010</span></li>
+        <li id="dune"><cite>Dune</cite> <span class="muted">Frank Herbert, 1965</span></li>
+        <li id="dune-messiah"><cite>Dune Messiah</cite> <span class="muted">Frank Herbert, 1969</span></li>
+        <li id="foundation"><cite>Foundation</cite> <span class="muted">Isaac Asimov, 1951</span></li>
+        <li id="foundation-and-empire"><cite>Foundation and Empire</cite> <span class="muted">Isaac Asimov, 1952</span></li>
+        <li id="second-foundation"><cite>Second Foundation</cite> <span class="muted">Isaac Asimov, 1953</span></li>
+        <li id="foundations-edge"><cite>Foundation's Edge</cite> <span class="muted">Isaac Asimov, 1982</span></li>
+        <li id="snow-crash"><cite>Snow Crash</cite> <span class="muted">Neal Stephenson, 1992</span></li>
+        <li id="seveneves"><cite>Seveneves</cite> <span class="muted">Neal Stephenson, 2015</span></li>
+        <li id="reamde"><cite>Reamde</cite> <span class="muted">Neal Stephenson, 2011</span></li>
+        <li id="the-martian"><cite>The Martian</cite> <span class="muted">Andy Weir, 2011</span></li>
+        <li id="project-hail-mary"><cite>Project Hail Mary</cite> <span class="muted">Andy Weir, 2021</span></li>
+      </ul>
+      <h2>Classics</h2>
+      <ul>
+        <li id="crime-and-punishment"><cite>Crime and Punishment</cite> <span class="muted">Fyodor Dostoevsky, 1866</span></li>
+      </ul>
+      <h2>Want to read</h2>
+      <ul>
+        <li id="at-home-in-the-universe"><cite>At Home in the Universe</cite> <span class="muted">Stuart Kauffman, 1995</span></li>
+        <li id="deep-utopia"><cite>Deep Utopia</cite> <span class="muted">Nick Bostrom, 2024</span></li>
+      </ul>
+      </div>
+      <!-- /shelf-list -->
+    </div>
   </main>
   <footer><div data-contacts></div></footer>
   <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1d3c0c6d1e2d470d8ef8dece7f6b7ff4"}'></script>
