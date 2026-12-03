@@ -1,4 +1,4 @@
-import { categories } from "/books.mjs?v=1692d7f3";
+import { categories } from "/books.mjs?v=1f79f69f";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book turns the box so the cover faces the reader.
@@ -150,7 +150,7 @@ function select(li) {
   const { book } = current;
   current.classList.add("open");
   current.querySelector("button").setAttribute("aria-expanded", "true");
-  caption.innerHTML = `<span class="me">${esc(book.title)}</span> <span class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</span>${book.note ? `<span class="shelf-note">${esc(book.note)}</span>` : ""}`;
+  caption.innerHTML = `<span class="me">${esc(book.title)}</span> <span class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</span>${book.note ? `<span class="shelf-note">${esc(book.note)}</span>` : ""}${book.post ? `<a class="shelf-more" href="/blog/${book.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}`;
 }
 
 const linked = items.find((it) => it.book?.slug === decodeURIComponent(location.hash.slice(1)));

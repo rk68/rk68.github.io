@@ -7,7 +7,7 @@
 // stand at the same height, as one printing of a series does.
 // `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
 // book I am reading now. `finished` is the date I finished a book, and the home page lists the latest
-// one. A category with `upcoming: true` holds books I have not read yet, and its
+// one. `post` names a note or post in blog/posts/ about the book, and the shelf links to it. A category with `upcoming: true` holds books I have not read yet, and its
 // divider has its own style.
 export const categories = [
   {

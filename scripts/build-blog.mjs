@@ -1,18 +1,25 @@
-// Builds the blog from blog/posts/*.md: one page per post at blog/<name>.html, and the list at
-// blog.html, plus the RSS feed at feed.xml. A post starts with front matter (title, date, summary,
-// an optional image for the list, an optional og image, 1200x630, for link previews, and an
-// optional updated date after a real revision). It also puts the newest post in the Recent list on
-// the home page. scripts/build.mjs runs it, then stamps cache versions. Run after editing a post:
+// Builds the blog from blog/posts/*.md: one page per post at blog/<name>.html, the list at blog.html,
+// and the RSS feed at feed.xml. It also fills the latest post and note in the home page's Recent list.
+// A post starts with front matter:
+//   title, date, summary   required
+//   type: note             a short note, listed under Notes, not a full post
+//   image                  picture for the blog list
+//   og                     1200x630 image for link previews
+//   updated                date of a real revision
+// A book in books.mjs links to its note or post with `post: <name>`, and the page names the book.
+// scripts/build.mjs runs this, then stamps cache versions. Run after editing a post:
 //   node scripts/build.mjs
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { categories } from "../books.mjs";
+import { esc, fill, longDate, shortDate } from "./html.mjs";
 import { marked } from "./marked.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "blog", "posts");
 const SITE = "https://rk68.github.io";
-const BLOG_DESCRIPTION = "Writing on agents and how I build software with them.";
+const BLOG_DESCRIPTION = "Writing on agents and how I build software with them, and short notes on books and ideas.";
 // Draws ```mermaid blocks in the browser, in the site's colours. Loaded only on pages that have one.
 const MERMAID = `<script type="module">
   import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
@@ -23,11 +30,8 @@ const MERMAID = `<script type="module">
     clusterBkg: "#06080b", clusterBorder: "#2a2a30", edgeLabelBackground: "#000000" } });
 </script>`;
 
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // Reading time at 230 words a minute. Code blocks are left out, because readers skim them.
 const minutes = (markdown) => Math.max(1, Math.round(markdown.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length / 230));
-const shortDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-const longDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 // `title` is the bare name. The browser tab adds the site name, the link preview does not.
 function page({ title, description, path, type = "website", og = "/media/og/default.jpg", body, head = "", extra = "" }) {
@@ -55,11 +59,12 @@ function page({ title, description, path, type = "website", og = "/media/og/defa
   <script src="/site.js?v=1"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <a href="/">Rishi Kalra</a>
     <nav aria-label="Site"><a href="/projects.html">Projects</a><a href="/research.html">Research</a><a href="/blog.html" aria-current="page">Blog</a><a href="/bookshelf.html">Books</a></nav>
   </header>
-  <main>
+  <main id="main">
 ${body}
   </main>
   <footer><div data-contacts></div></footer>${extra}
@@ -75,7 +80,8 @@ function parse(file) {
   if (!m) throw new Error(`${file}: no front matter`);
   const meta = Object.fromEntries(m[1].split("\n").map((l) => l.split(/:\s(.*)/s).slice(0, 2).map((x) => x.trim())));
   for (const key of ["title", "date", "summary"]) if (!meta[key]) throw new Error(`${file}: no ${key}`);
-  return { ...meta, name: file.replace(/\.md$/, ""), markdown: text.slice(m[0].length) };
+  if (meta.type && meta.type !== "note") throw new Error(`${file}: type must be note or left out`);
+  return { ...meta, note: meta.type === "note", name: file.replace(/\.md$/, ""), markdown: text.slice(m[0].length) };
 }
 
 // A ```mermaid block becomes a diagram; the source stays in the page for readers without JavaScript.
@@ -126,12 +132,13 @@ function imageSize(buf) {
 }
 
 // Images and videos in a post get width and height, so the page does not jump as they load. A video
-// takes its size from its poster.
+// takes its size from its poster. A `?v=` cache version on the link is ignored here.
 function addSizes(html, file) {
   return html.replace(/<(img|video)\b[^>]*>/g, (tag, name) => {
     const attrs = tag.match(name === "video" ? /\sposter="([^"]+)"/ : /\ssrc="([^"]+)"/);
     if (/\swidth=/.test(tag) || !attrs || /^https?:/.test(attrs[1])) return tag;
-    const path = attrs[1].startsWith("/") ? join(ROOT, attrs[1]) : resolve(ROOT, "blog", attrs[1]);
+    const link = attrs[1].split("?")[0];
+    const path = link.startsWith("/") ? join(ROOT, link) : resolve(ROOT, "blog", link);
     let size;
     try { size = imageSize(readFileSync(path)); } catch (err) { throw new Error(`${file}: ${attrs[1]}: ${err.message}`); }
     return tag.replace(/^<(img|video)/, `<$1 width="${size[0]}" height="${size[1]}"`);
@@ -139,6 +146,14 @@ function addSizes(html, file) {
 }
 
 const posts = readdirSync(POSTS).filter((f) => f.endsWith(".md")).map(parse).sort((a, b) => b.date.localeCompare(a.date));
+const books = categories.flatMap((c) => c.books);
+for (const b of books.filter((b) => b.post)) {
+  const post = posts.find((p) => p.name === b.post);
+  if (!post) throw new Error(`books.mjs: ${b.slug}: no post blog/posts/${b.post}.md`);
+  post.book = b;
+}
+
+const FOLLOW = `      <p class="post-follow muted">New posts and notes by <a href="/feed.xml">RSS</a> or on <a href="https://x.com/rish0x">X</a>.</p>`;
 for (const post of posts) {
   const heads = sections(post.markdown);
   headingIds = heads.map((h) => h.id);
@@ -152,11 +167,14 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}
         </ol>
       </nav>
 `;
+  const kind = post.note ? `<a href="/blog.html#notes">Note</a>` : `<a href="/blog.html">Blog</a>`;
+  const on = post.book ? ` · On <a href="/bookshelf.html#${post.book.slug}"><cite>${esc(post.book.title)}</cite></a>` : "";
   const body = `    <article class="post">
-      <p class="post-meta muted"><a href="/blog.html">Blog</a> · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
+      <p class="post-meta muted">${kind}${on} · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
       <h1>${esc(post.title)}</h1>
       <p class="post-lede">${esc(post.summary)}</p>
 ${toc}${html}
+${FOLLOW}
     </article>`;
   // Search engines and link previews read the date and author from these tags.
   const path = `/blog/${post.name}.html`;
@@ -176,29 +194,42 @@ ${toc}${html}
   }));
 }
 
-// Each row is the post's picture, its title and summary, then the date. A post without an image gets
-// an empty cell so the titles still line up.
-const list = posts.map((p) => `      <li>
+const full = posts.filter((p) => !p.note);
+const notes = posts.filter((p) => p.note);
+// Each post row is its picture, its title and summary, then the date. A post without an image gets
+// an empty cell so the titles still line up. Notes are shorter rows with no picture.
+const postRow = (p) => `      <li>
         ${p.image ? `<img class="row-thumb" src="${esc(p.image)}" width="480" height="300" alt="" loading="lazy">` : '<span class="row-thumb"></span>'}
         <div>
           <a class="title" href="/blog/${p.name}.html">${esc(p.title)}</a>
           <div class="muted">${esc(p.summary)}</div>
         </div>
         <div class="muted"><time datetime="${p.date}">${longDate(p.date)}</time><br>${minutes(p.markdown)} min read</div>
-      </li>`).join("\n");
+      </li>`;
+const noteRow = (p) => `      <li>
+        <div class="row"><a class="title" href="/blog/${p.name}.html">${esc(p.title)}</a><time class="muted" datetime="${p.date}">${longDate(p.date)}</time></div>
+        <div class="muted">${esc(p.summary)}</div>
+      </li>`;
+const notesList = notes.length ? `
+    <h2 id="notes">Notes</h2>
+    <ul class="items">
+${notes.map(noteRow).join("\n")}
+    </ul>` : "";
 writeFileSync(join(ROOT, "blog.html"), page({
-  // The blog list's link preview shows the newest post's image.
-  title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html", og: posts[0].og,
+  // The blog list's link preview shows the newest full post's image.
+  title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html", og: full[0]?.og,
   body: `    <h1>Blog</h1>
     <p class="muted"><a href="/feed.xml">RSS feed</a></p>
     <ul class="items link-rows">
-${list}
-    </ul>`,
+${full.map(postRow).join("\n")}
+    </ul>${notesList}`,
 }));
-// The feed carries each full post. Feed readers show it away from the site, so links become absolute
-// and the "#" links beside headings are dropped.
+
+// The feed carries each full post and note. Feed readers show it away from the site, so links become
+// absolute and the "#" links beside headings are dropped.
 const feedHtml = (post) => post.html
   .replace(/<a class="anchor"[^>]*>#<\/a>/g, "")
+  .replace(/\?v=(?=")/g, "") // the feed is not stamped, so empty cache versions go
   .replace(/(src|href|poster)="\.\.\//g, `$1="${SITE}/`)
   .replace(/(src|href|poster)="\/(?!\/)/g, `$1="${SITE}/`)
   .replace(/href="#/g, `href="${SITE}/blog/${post.name}.html#`)
@@ -208,29 +239,34 @@ const items = posts.map((p) => `    <item>
       <link>${SITE}/blog/${p.name}.html</link>
       <guid>${SITE}/blog/${p.name}.html</guid>
       <pubDate>${new Date(`${p.date}T12:00:00Z`).toUTCString()}</pubDate>
+      <dc:creator>Rishi Kalra</dc:creator>${p.note ? "\n      <category>Note</category>" : ""}
       <description>${esc(p.summary)}</description>
       <content:encoded><![CDATA[${feedHtml(p)}]]></content:encoded>
     </item>`).join("\n");
 writeFileSync(join(ROOT, "feed.xml"), `<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Rishi Kalra · Blog</title>
     <link>${SITE}/blog.html</link>
     <description>${BLOG_DESCRIPTION}</description>
     <language>en-gb</language>
+    <image>
+      <url>${SITE}/apple-touch-icon.png</url>
+      <title>Rishi Kalra · Blog</title>
+      <link>${SITE}/blog.html</link>
+    </image>
     <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>
 </rss>
 `);
-// The home page's Recent list keeps its post row between these markers.
-const home = join(ROOT, "index.html");
-const latest = posts[0];
-const row = `<!-- recent-post -->
-        <li><span class="recent-kind muted">Post</span><a class="title" href="/blog/${latest.name}.html">${esc(latest.title)}</a><time class="muted" datetime="${latest.date}">${shortDate(latest.date)}</time></li>
-        <!-- /recent-post -->`;
-const homeHtml = readFileSync(home, "utf8");
-if (!homeHtml.includes("<!-- recent-post -->")) throw new Error("index.html: no <!-- recent-post --> marker");
-writeFileSync(home, homeHtml.replace(/<!-- recent-post -->[\s\S]*?<!-- \/recent-post -->/, row));
 
-console.log(`built ${posts.length} post(s), blog.html and feed.xml`);
+// The home page's Recent list shows the newest full post and the newest note.
+const recent = (kind, p) => p ? `\n        <li><span class="recent-kind muted">${kind}</span><a class="title" href="/blog/${p.name}.html">${esc(p.title)}</a><time class="muted" datetime="${p.date}">${shortDate(p.date)}</time></li>` : "";
+const home = join(ROOT, "index.html");
+let homeHtml = readFileSync(home, "utf8");
+homeHtml = fill(homeHtml, "recent-post", recent("Post", full[0]));
+homeHtml = fill(homeHtml, "recent-note", recent("Note", notes[0]));
+writeFileSync(home, homeHtml);
+
+console.log(`built ${full.length} post(s), ${notes.length} note(s), blog.html and feed.xml`);

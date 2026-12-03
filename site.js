@@ -57,12 +57,25 @@
     document.querySelector('header nav').append(toggle);
 
     // With reduced motion on, looping videos wait for a click instead of playing on their own.
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const video of document.querySelectorAll('video[autoplay]')) {
+    // Otherwise a click, Enter or Space pauses and resumes them, so the motion can always be stopped.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const video of document.querySelectorAll('video[autoplay]')) {
+      if (reduce) {
         video.autoplay = false;
         video.pause();
         video.controls = true;
+        continue;
       }
+      video.tabIndex = 0;
+      video.classList.add('pausable');
+      video.title = 'Click to pause or play';
+      const toggle = () => (video.paused ? video.play() : video.pause());
+      video.addEventListener('click', toggle);
+      video.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        toggle();
+      });
     }
 
     // Each code block in a post gets a copy button. The wrapper keeps the button still while the code scrolls sideways.

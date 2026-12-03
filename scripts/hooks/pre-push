@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stops a push when cache versions, generated parts of pages or the sitemap are stale.
+# Fix with: node scripts/build.mjs. Turn this hook on once per clone: git config core.hooksPath scripts/hooks
+exec node scripts/build.mjs --check
