@@ -1,7 +1,7 @@
 // Builds the site before a push. Run:
-//   node scripts/build.mjs           builds the blog, stamps cache versions, writes sitemap.xml
+//   node scripts/build.mjs           builds the blog, stamps cache versions, writes sitemap.xml and llms.txt
 //   node scripts/build.mjs --check   changes nothing, and exits 1 if a version, a generated part of a
-//                                    page or the sitemap is stale
+//                                    page, the sitemap or llms.txt is stale
 // Each local link with a `?v=` query gets a short hash of the linked file, so a changed file always
 // gets a new URL and browsers never keep an old copy. Links without `?v=` are left alone.
 import { createHash } from "node:crypto";
@@ -103,6 +103,37 @@ ${pages.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${lastmod[p].lastmod}</l
 </urlset>
 `);
 
+// llms.txt (llmstxt.org) lists the site's pages for AI tools, each with its title and description.
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+const info = (p) => {
+  const html = contents.get(join(ROOT, p));
+  const title = unesc(/<title>([^<]*)<\/title>/.exec(html)[1].replace(/ · Rishi Kalra$/, ""));
+  const description = unesc(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "");
+  const date = /article:published_time" content="([^"]+)"/.exec(html)?.[1] ?? "";
+  return { title, description, date, line: `- [${title}](${url(p)})${description ? `: ${description}` : ""}` };
+};
+const group = (test) => pages.filter(test).map(info).sort((a, b) => b.date.localeCompare(a.date)).map((i) => i.line).join("\n");
+const llms = join(ROOT, "llms.txt");
+contents.set(llms, `# Rishi Kalra
+
+> ${info("index.html").description}
+
+The bookshelf page lists every book with my notes on some of them. Each post and note is also in
+full in the RSS feed: ${SITE}/feed.xml
+
+## Pages
+
+${group((p) => !p.includes("/") && p !== "index.html")}
+
+## Writing
+
+${group((p) => p.startsWith("blog/"))}
+
+## Projects
+
+${group((p) => p.startsWith("projects/"))}
+`);
+
 const stale = [...contents].filter(([f, text]) => !existsSync(f) || readFileSync(f, "utf8") !== text).map(([f]) => f);
 if (check) {
   for (const f of stale) console.log(`stale   ${relative(ROOT, f)}`);
@@ -110,5 +141,5 @@ if (check) {
   console.log("up to date");
 } else {
   for (const f of stale) writeFileSync(f, contents.get(f));
-  console.log(`stamped ${stale.length} file(s) and wrote sitemap.xml`);
+  console.log(`stamped ${stale.length} file(s) and wrote sitemap.xml and llms.txt`);
 }

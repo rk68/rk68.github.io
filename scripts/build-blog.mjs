@@ -4,7 +4,7 @@
 //   title, date, summary   required
 //   type: note             a short note, listed under Notes, not a full post
 //   image                  picture for the blog list
-//   og                     1200x630 image for link previews
+//   og                     1200x630 image for link previews. Without one, og-card.mjs draws a card.
 //   updated                date of a real revision
 // A book in books.mjs links to its note or post with `post: <name>`, and the page names the book.
 // scripts/build.mjs runs this, then stamps cache versions. Run after editing a post:
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { categories } from "../books.mjs";
 import { esc, fill, longDate, shortDate } from "./html.mjs";
 import { marked } from "./marked.js";
+import { card } from "./og-card.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "blog", "posts");
@@ -155,6 +156,7 @@ for (const b of books.filter((b) => b.post)) {
 
 const FOLLOW = `      <p class="post-follow muted">New posts and notes by <a href="/feed.xml">RSS</a> or on <a href="https://x.com/rish0x">X</a>.</p>`;
 for (const post of posts) {
+  post.og ??= card(post);
   const heads = sections(post.markdown);
   headingIds = heads.map((h) => h.id);
   const html = addSizes(marked.parse(post.markdown, { renderer, gfm: true }), post.name);

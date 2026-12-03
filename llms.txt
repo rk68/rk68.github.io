@@ -1,0 +1,25 @@
+# Rishi Kalra
+
+> AI engineer working on software, agents and applied AI.
+
+The bookshelf page lists every book with my notes on some of them. Each post and note is also in
+full in the RSS feed: https://rk68.github.io/feed.xml
+
+## Pages
+
+- [Blog](https://rk68.github.io/blog.html): Writing on agents and how I build software with them, and short notes on books and ideas.
+- [Bookshelf](https://rk68.github.io/bookshelf.html): Books I've read, am reading or want to read.
+- [Projects](https://rk68.github.io/projects.html): Software and AI projects, including Halo and HyPA-RAG.
+- [Research](https://rk68.github.io/research.html): Papers on sparse autoencoder interpretability, implicit bias in language models, and retrieval for legal and policy questions.
+
+## Writing
+
+- [My actual agentic software development environment](https://rk68.github.io/blog/my-actual-agentic-software-development-environment.html): How I run a herd of Claude Code and Codex agents in Herdr, the skills and checks behind them, and the software factory I'm building around it.
+
+## Projects
+
+- [corral](https://rk68.github.io/projects/corral.html): My Herdr setup for running a herd of coding agents side by side.
+- [Halo](https://rk68.github.io/projects/halo.html): A local AI assistant with its own desktop.
+- [HyPA-RAG](https://rk68.github.io/projects/hypa-rag.html): Adaptive retrieval for AI legal and policy questions, built with Holistic AI.
+- [rstack](https://rk68.github.io/projects/rstack.html): The skills, hook and rules I carry into every repo, for Claude Code and Codex.
+- [Holistic AI x UCL hackathon](https://rk68.github.io/projects/trustworthy-ai-hackathon.html): Third place. Multi-objective optimisation for trustworthy AI in tabular classification.
