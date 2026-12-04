@@ -74,10 +74,26 @@ const all = categories.flatMap((c) => c.books.map((book) => ({ book, upcoming: c
 const read = all.filter(({ book, upcoming }) => !upcoming && !book.reading).map(({ book }) => book);
 const reading = all.filter(({ book }) => book.reading).length;
 const wanted = all.filter(({ upcoming }) => upcoming).length;
+const notes = all.filter(({ book }) => book.note).length;
 const pages = Math.round(read.reduce((n, b) => n + b.pages, 0) / 100) * 100;
-const stats = document.createElement("p");
+const stats = document.createElement("div");
 stats.className = "shelf-stats muted";
-stats.textContent = [`${read.length} books read`, `about ${pages.toLocaleString("en-GB")} pages`, reading && `${reading} reading`, wanted && `${wanted} to read`].filter(Boolean).join(" · ");
+stats.innerHTML = `<p>${[`${read.length} books read`, `about ${pages.toLocaleString("en-GB")} pages`, reading && `${reading} reading`, wanted && `${wanted} to read`, notes && `${notes} with my thoughts`].filter(Boolean).join(" · ")}</p>`;
+const unread = items.filter((it) => it.book && all.find((a) => a.book === it.book).upcoming);
+if (unread.length) {
+  const pick = document.createElement("button");
+  pick.type = "button";
+  pick.className = "shelf-pick";
+  pick.textContent = "Pick one for me";
+  // A random book I want to read comes off the shelf, never the one already open.
+  pick.addEventListener("click", () => {
+    const choices = unread.filter((li) => li !== current);
+    const li = choices[Math.floor(Math.random() * choices.length)];
+    li.scrollIntoView({ block: "center" });
+    open(li);
+  });
+  stats.append(pick);
+}
 root.replaceChildren(stats, shelf); // drops the plain list the page ships with
 
 const GAP = 3; // px between items, as set in style.css

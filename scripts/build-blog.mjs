@@ -6,6 +6,8 @@
 //   image                  picture for the blog list
 //   og                     1200x630 image for link previews. Without one, og-card.mjs draws a card.
 //   updated                date of a real revision
+// In the text, ^[a side remark] becomes a handwritten margin note beside its line on wide screens,
+// and an indented aside where it stands on narrow ones.
 // A book in books.mjs links to its note or post with `post: <name>`, and the page names the book.
 // scripts/build.mjs runs this, then stamps cache versions. Run after editing a post:
 //   node scripts/build.mjs
@@ -89,6 +91,20 @@ function parse(file) {
 const renderer = new marked.Renderer();
 const code = renderer.code.bind(renderer);
 renderer.code = (token) => (token.lang === "mermaid" ? `<pre class="mermaid">${esc(token.text)}</pre>\n` : code(token));
+marked.use({
+  extensions: [{
+    name: "sidenote",
+    level: "inline",
+    start: (src) => src.indexOf("^["),
+    tokenizer(src) {
+      const m = /^\^\[([^\]]+)\]/.exec(src);
+      if (m) return { type: "sidenote", raw: m[0], tokens: this.lexer.inlineTokens(m[1]) };
+    },
+    renderer(token) {
+      return `<span class="sidenote" role="note">${this.parser.parseInline(token.tokens)}</span>`;
+    },
+  }],
+});
 // Tables scroll sideways on narrow screens.
 renderer.table = ((table) => (token) => `<div class="table-wrap">${table(token)}</div>`)(renderer.table.bind(renderer));
 
@@ -171,7 +187,8 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}
 `;
   const kind = post.note ? `<a href="/blog.html#notes">Note</a>` : `<a href="/blog.html">Blog</a>`;
   const on = post.book ? ` · On <a href="/bookshelf.html#${post.book.slug}"><cite>${esc(post.book.title)}</cite></a>` : "";
-  const body = `    <article class="post">
+  const body = `    <div class="read-progress" aria-hidden="true"></div>
+    <article class="post">
       <p class="post-meta muted">${kind}${on} · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
       <h1>${esc(post.title)}</h1>
       <p class="post-lede">${esc(post.summary)}</p>
