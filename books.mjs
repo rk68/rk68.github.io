@@ -110,3 +110,10 @@ export const categories = [
     ],
   },
 ];
+
+// The line under a book's title: author and year, then whether I am reading it or when I finished
+// it, then its length. Plain text, so callers escape it.
+export function details(book) {
+  const finished = book.finished && new Date(`${book.finished}T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  return [`${book.author}, ${book.year}`, book.reading && "Currently reading", finished && `Finished ${finished}`, book.finished && `${book.pages} pages`].filter(Boolean).join(" · ");
+}

@@ -15,7 +15,7 @@ const check = process.argv.includes("--check");
 
 if (!check) await import("./build-blog.mjs");
 
-const { categories } = await import("../books.mjs");
+const { categories, details } = await import("../books.mjs");
 const { esc, fill, shortDate } = await import("./html.mjs");
 const books = categories.flatMap((c) => c.books);
 
@@ -25,13 +25,13 @@ const reading = books.find((b) => b.reading);
 const finished = books.filter((b) => b.finished).sort((a, b) => b.finished.localeCompare(a.finished))[0];
 const bookRow = (kind, b, end, after = "") => `\n        <li><span class="recent-kind muted">${kind}</span><a class="title" href="/bookshelf.html#${b.slug}">${esc(b.title)}</a>${end}${after}</li>`;
 // The finished book's line shows as a preview, cut at a word. "Full note" goes to the book's note page
-// when it has one, and otherwise to the book on the shelf when the line was cut.
+// when it has one. Otherwise, when the line was cut, "Read on the shelf" opens the book.
 const PREVIEW = 110; // characters
 function notePreview(b) {
   if (!b.note) return "";
   const cut = b.note.length > PREVIEW ? `${b.note.slice(0, b.note.lastIndexOf(" ", PREVIEW)).replace(/[\s,.;:]+$/, "")}…` : b.note;
-  const href = b.post ? `/blog/${b.post}.html` : cut !== b.note && `/bookshelf.html#${b.slug}`;
-  const more = href ? ` <a href="${href}">Full note <span aria-hidden="true">→</span></a>` : "";
+  const link = b.post ? [`/blog/${b.post}.html`, "Full note"] : cut !== b.note && [`/bookshelf.html#${b.slug}`, "Read on the shelf"];
+  const more = link ? ` <a href="${link[0]}">${link[1]} <span aria-hidden="true">→</span></a>` : "";
   return `<p class="recent-note muted">${esc(cut)}${more}</p>`;
 }
 const homeHtml = fill(readFileSync(home, "utf8"), "recent-book", [
@@ -45,7 +45,7 @@ const shelfPage = join(ROOT, "bookshelf.html");
 const shelfList = categories.map((c) => `
       <h2>${esc(c.name)}</h2>
       <ul>
-${c.books.map((b) => `        <li id="${b.slug}"><cite>${esc(b.title)}</cite> <span class="muted">${esc(b.author)}, ${b.year}${b.reading ? " · Currently reading" : ""}</span>${b.note ? `<p>${esc(b.note)}</p>` : ""}${b.post ? ` <a href="/blog/${b.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}</li>`).join("\n")}
+${c.books.map((b) => `        <li id="${b.slug}"><cite>${esc(b.title)}</cite> <span class="muted">${esc(details(b))}</span>${b.note ? `<h3 class="book-note-heading">My thoughts</h3><p class="book-note">${esc(b.note)}</p>` : ""}${b.post ? ` <a href="/blog/${b.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}</li>`).join("\n")}
       </ul>`).join("");
 const shelfHtml = fill(readFileSync(shelfPage, "utf8"), "shelf-list", `\n      <div class="shelf-list">${shelfList}\n      </div>`);
 

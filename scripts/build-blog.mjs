@@ -221,7 +221,7 @@ writeFileSync(join(ROOT, "blog.html"), page({
   // The blog list's link preview shows the newest full post's image.
   title: "Blog", description: BLOG_DESCRIPTION, path: "/blog.html", og: full[0]?.og,
   body: `    <h1>Blog</h1>
-    <p class="muted"><a href="/feed.xml">RSS feed</a></p>
+    <p class="muted">${BLOG_DESCRIPTION} Follow by <a href="/feed.xml">RSS</a>.</p>
     <ul class="items link-rows">
 ${full.map(postRow).join("\n")}
     </ul>${notesList}`,
