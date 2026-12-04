@@ -132,6 +132,9 @@ footer { margin-top: 4rem; padding: 1rem 0 2rem; border-top: 1px solid var(--rul
 .recent-note a, .shelf-more { white-space: nowrap; }
 .shelf-more { display: inline-block; margin-top: .2rem; }
 /* The line after each post that says where new posts appear. */
+.post-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-size: .875rem; }
+.post-nav .post-newer { margin-left: auto; text-align: right; }
+.post-nav + .post-follow { margin-top: 1.5rem; }
 .post-follow { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .875rem; }
 video.pausable { cursor: pointer; }
 .painting { position: relative; margin: 0; }
@@ -201,6 +204,12 @@ h2 { margin: 2.75rem 0 .75rem; }
 .shelf-stats p { margin: 0; }
 .shelf-pick { padding: .2rem .7rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .shelf-pick:hover { border-color: var(--muted); }
+.shelf-filters { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 0; }
+.shelf-filters button { padding: .15rem .65rem; border: 1px solid var(--rule); border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: .8125rem; cursor: pointer; }
+.shelf-filters button:hover { color: var(--ink); border-color: var(--muted); }
+.shelf-filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.shelf.filtered :is(.book, .divider):not(.match) { opacity: .22; }
+.shelf :is(.book, .divider) { transition: opacity .3s; }
 /* --shelf-scale shrinks the books on small screens. bookshelf.js reads it to pack the rows. */
 /* The bookcase: wooden sides and top, a back panel, and a plank under each row. Every row is the
    same height, so the case has even compartments. */
@@ -344,6 +353,9 @@ h2 { margin: 2.75rem 0 .75rem; }
   background-image: linear-gradient(90deg, rgb(0 0 0 / .22), rgb(255 255 255 / .1) 30%, rgb(0 0 0 / .04) 70%, rgb(0 0 0 / .2));
   background-color: var(--bg);
 }
+/* A favourite has a small star at the top of its spine. */
+.favourite .spine { padding-top: 1.7em; }
+.favourite .spine::before { content: "★"; position: absolute; top: .45em; left: 0; right: 0; font-size: .6em; text-align: center; opacity: .85; }
 /* The book I am reading now has a bookmark sticking up out of its pages. */
 .reading .book-box::before {
   content: "";
@@ -509,4 +521,42 @@ p.book-note { margin-top: .25rem; font-style: italic; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   body, .mode-toggle svg, .book, .book-box { transition: none; }
+}
+
+/* GitHub contributions on the Projects page: one square per day, darker for busier days. */
+.contributions { margin: 0 0 2rem; }
+/* On a narrow screen the chart scrolls sideways and opens at the latest weeks: rtl puts the scroll start on the right. */
+.contrib-scroll { overflow-x: auto; direction: rtl; }
+.contributions svg { display: block; width: 100%; min-width: 34rem; height: auto; direction: ltr; }
+.contributions text { fill: var(--muted); font-size: 8px; }
+.contributions rect { fill: color-mix(in srgb, var(--accent) var(--mix), var(--paper)); }
+.contributions .l0 { --mix: 0%; fill: var(--code-bg); }
+.contributions .l1 { --mix: 30%; }
+.contributions .l2 { --mix: 55%; }
+.contributions .l3 { --mix: 78%; }
+.contributions .l4 { --mix: 100%; }
+.contributions figcaption { margin-top: .5rem; font-size: .8125rem; }
+
+/* The card that shows when a reader points at a link to another page or book. */
+.link-preview { position: fixed; z-index: 20; width: min(18rem, 100vw - 2rem); padding: .6rem; border: 1px solid var(--rule); border-radius: .5rem; background: var(--paper); box-shadow: 0 10px 28px -12px rgb(0 0 0 / .45); font-size: .8125rem; line-height: 1.45; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.link-preview.on { opacity: 1; transform: none; }
+.link-preview img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; margin-bottom: .5rem; border-radius: .25rem; background: var(--code-bg); }
+.link-preview.cover { display: grid; grid-template-columns: 3.5rem 1fr; column-gap: .7rem; }
+.link-preview.cover img { grid-row: span 2; aspect-ratio: 2 / 3; margin: 0; }
+.link-preview b { display: block; font-weight: 480; }
+.link-preview span { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .link-preview { transition: none; } }
+.stars { margin-left: .3rem; font-variant-numeric: tabular-nums; }
+
+/* Printed pages and PDFs: black on white, no site controls, and outside links print their address. */
+@media print {
+  :root, :root[data-mode="dark"] { --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb; --code-bg: #f4f4f4; color-scheme: light; }
+  body { font-size: 11pt; }
+  header nav, footer, .skip-link, .read-progress, .link-preview, .shelf-filters, .copy-code, .anchor, .post-follow, .mode-toggle, .shelf-pick { display: none; }
+  main { padding-top: 0; }
+  .post { max-width: none; }
+  .post a[href^="http"]::after { content: " (" attr(href) ")"; color: var(--muted); font-size: .8em; overflow-wrap: anywhere; }
+  .post :is(h2, h3) { break-after: avoid; }
+  .post :is(figure, pre, table, blockquote) { break-inside: avoid; }
+  .sidenote { float: none; width: auto; margin: .5rem 0 .5rem .5rem; padding-left: .75rem; border-left: 2px solid var(--rule); transform: none; }
 }

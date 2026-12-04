@@ -5,7 +5,7 @@
 // `isbn` pins the cover to one edition, and `cover` pins it to one image link when the publisher
 // serves the wrong edition. Books in a series pin covers that match. Books with the same `series`
 // stand at the same height, as one printing of a series does.
-// `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
+// `favourite: true` puts a star on the spine and says so on the card. `note` is a line about the book, shown under its title when it is open. `reading: true` marks a
 // book I am reading now. `finished` is the date I finished a book, and the home page lists the latest
 // one. `post` names a note or post in blog/posts/ about the book, and the shelf links to it. A category with `upcoming: true` holds books I have not read yet, and its
 // divider has its own style.
@@ -62,7 +62,7 @@ export const categories = [
     name: "Uncertainty",
     books: [
       { slug: "fooled-by-randomness", title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", year: 2001, pages: 316, series: "incerto", isbn: "9780812975215", bg: "#ffffff", fg: "#1c1c1c" },
-      { slug: "the-black-swan", title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, series: "incerto", isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c" },
+      { slug: "the-black-swan", favourite: true, title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, series: "incerto", isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c" },
       { slug: "antifragile", title: "Antifragile", author: "Nassim Nicholas Taleb", year: 2012, pages: 544, series: "incerto", isbn: "9780812979688", bg: "#fefefe", fg: "#1c1c1c" },
     ],
   },
@@ -82,9 +82,9 @@ export const categories = [
       { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, series: "three-body", cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6" },
       { slug: "the-dark-forest", title: "The Dark Forest", author: "Cixin Liu", year: 2008, pages: 512, series: "three-body", cover: "https://covers.openlibrary.org/b/id/12392944-L.jpg", bg: "#1b181a", fg: "#f4efe6" },
       { slug: "deaths-end", title: "Death's End", author: "Cixin Liu", year: 2010, pages: 604, series: "three-body", cover: "https://covers.openlibrary.org/b/id/10246599-L.jpg", bg: "#050305", fg: "#f4efe6" },
-      { slug: "dune", title: "Dune", author: "Frank Herbert", year: 1965, pages: 688, series: "dune", isbn: "9780441172719", bg: "#e35e2b", fg: "#1c1c1c" },
+      { slug: "dune", favourite: true, title: "Dune", author: "Frank Herbert", year: 1965, pages: 688, series: "dune", isbn: "9780441172719", bg: "#e35e2b", fg: "#1c1c1c" },
       { slug: "dune-messiah", title: "Dune Messiah", author: "Frank Herbert", year: 1969, pages: 336, series: "dune", isbn: "9780593098233", bg: "#020203", fg: "#f4efe6" },
-      { slug: "foundation", title: "Foundation", author: "Isaac Asimov", year: 1951, pages: 255, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9300825-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
+      { slug: "foundation", favourite: true, title: "Foundation", author: "Isaac Asimov", year: 1951, pages: 255, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9300825-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
       { slug: "foundation-and-empire", title: "Foundation and Empire", author: "Isaac Asimov", year: 1952, pages: 282, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9300841-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
       { slug: "second-foundation", title: "Second Foundation", author: "Isaac Asimov", year: 1953, pages: 256, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9637517-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
       { slug: "foundations-edge", title: "Foundation's Edge", author: "Isaac Asimov", year: 1982, pages: 426, series: "foundation", cover: "https://covers.openlibrary.org/b/id/9972611-L.jpg", bg: "#d9b54a", fg: "#1c1c1c" },
@@ -115,5 +115,5 @@ export const categories = [
 // it, then its length. Plain text, so callers escape it.
 export function details(book) {
   const finished = book.finished && new Date(`${book.finished}T12:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-  return [`${book.author}, ${book.year}`, book.reading && "Currently reading", finished && `Finished ${finished}`, book.finished && `${book.pages} pages`].filter(Boolean).join(" · ");
+  return [`${book.author}, ${book.year}`, book.favourite && "One of my favourites", book.reading && "Currently reading", finished && `Finished ${finished}`, book.finished && `${book.pages} pages`].filter(Boolean).join(" · ");
 }

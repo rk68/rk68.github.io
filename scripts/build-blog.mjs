@@ -171,7 +171,9 @@ for (const b of books.filter((b) => b.post)) {
 }
 
 const FOLLOW = `      <p class="post-follow muted">New posts and notes by <a href="/feed.xml">RSS</a> or on <a href="https://x.com/rish0x">X</a>.</p>`;
-for (const post of posts) {
+// Each post ends with links to the posts either side of it by date.
+const neighbour = (p, dir) => p ? `<a class="post-${dir}" href="/blog/${p.name}.html">${dir === "newer" ? "Newer" : "Older"}: ${esc(p.title)}</a>` : "";
+for (const [i, post] of posts.entries()) {
   post.og ??= card(post);
   const heads = sections(post.markdown);
   headingIds = heads.map((h) => h.id);
@@ -189,11 +191,11 @@ ${h2s.map((h) => `          <li><a href="#${h.id}">${marked.parseInline(h.text)}
   const on = post.book ? ` · On <a href="/bookshelf.html#${post.book.slug}"><cite>${esc(post.book.title)}</cite></a>` : "";
   const body = `    <div class="read-progress" aria-hidden="true"></div>
     <article class="post">
-      <p class="post-meta muted">${kind}${on} · <time datetime="${post.date}">${longDate(post.date)}</time> · ${minutes(post.markdown)} min read</p>
+      <p class="post-meta muted">${kind}${on} · <time datetime="${post.date}">${longDate(post.date)}</time>${post.updated ? ` · Updated <time datetime="${post.updated}">${longDate(post.updated)}</time>` : ""} · ${minutes(post.markdown)} min read</p>
       <h1>${esc(post.title)}</h1>
       <p class="post-lede">${esc(post.summary)}</p>
 ${toc}${html}
-${FOLLOW}
+${posts.length > 1 ? `      <nav class="post-nav" aria-label="More posts">${neighbour(posts[i + 1], "older")}${neighbour(posts[i - 1], "newer")}</nav>\n` : ""}${FOLLOW}
     </article>`;
   // Search engines and link previews read the date and author from these tags.
   const path = `/blog/${post.name}.html`;

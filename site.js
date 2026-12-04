@@ -78,6 +78,55 @@
       });
     }
 
+    // Pointing at a link to another page or book in running text shows a small card with its title,
+    // line and picture. Touch screens have no hover, so they skip it. previews.json loads on first use.
+    if (matchMedia('(hover: hover)').matches) {
+      const TEXT_LINKS = ':is(.post, .bio, .recent-note, .post-follow, main > p) a[href^="/"]:not(.anchor)';
+      let previews, card, timer, shown;
+      const hide = () => { clearTimeout(timer); card?.classList.remove('on'); shown = null; };
+      async function show(a) {
+        previews ??= fetch('/previews.json').then((r) => r.json()).catch(() => ({}));
+        const url = new URL(a.href);
+        const p = (await previews)[url.pathname + url.hash];
+        if (!p || shown !== a) return;
+        if (!card) {
+          card = document.createElement('div');
+          card.className = 'link-preview';
+          card.setAttribute('aria-hidden', 'true');
+          document.body.append(card);
+        }
+        card.classList.toggle('cover', !!p.cover);
+        card.innerHTML = (p.image ? '<img alt="">' : '') + '<b></b><span></span>';
+        if (p.image) {
+          const img = card.querySelector('img');
+          img.onerror = () => img.remove();
+          img.src = p.image;
+        }
+        card.querySelector('b').textContent = p.title;
+        card.querySelector('span').textContent = p.description;
+        // Below the link, or above it when the window has no room underneath.
+        const r = a.getBoundingClientRect();
+        const w = Math.min(288, innerWidth - 32);
+        card.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + 'px';
+        card.style.top = '0px';
+        card.classList.add('on');
+        const h = card.offsetHeight;
+        card.style.top = (r.bottom + 8 + h > innerHeight ? r.top - 8 - h : r.bottom + 8) + 'px';
+      }
+      document.addEventListener('pointerover', (e) => {
+        const a = e.target.closest?.(TEXT_LINKS);
+        if (!a || a === shown) return;
+        if (new URL(a.href).pathname === location.pathname && !a.hash) return;
+        hide();
+        shown = a;
+        timer = setTimeout(() => show(a), 350);
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (shown && !shown.contains(e.relatedTarget)) hide();
+      });
+      addEventListener('scroll', hide, { passive: true });
+    }
+
     // Each code block in a post gets a copy button. The wrapper keeps the button still while the code scrolls sideways.
     for (const code of document.querySelectorAll('.post pre:not(.mermaid) > code')) {
       const pre = code.parentElement;

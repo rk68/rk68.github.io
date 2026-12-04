@@ -1,4 +1,4 @@
-import { categories, details } from "/books.mjs?v=83634941";
+import { categories, details } from "/books.mjs?v=8e49e73b";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book lifts a copy of it off the shelf into a dialog and turns it
@@ -19,14 +19,15 @@ function size(book) {
   return { height, spine, cover };
 }
 
-function render(book) {
+function render(book, category) {
   const { height, spine, cover } = size(book);
   const li = document.createElement("li");
-  li.className = book.reading ? "book reading" : "book";
+  li.className = ["book", book.reading && "reading", book.favourite && "favourite"].filter(Boolean).join(" ");
+  li.dataset.category = category;
   li.dataset.slug = book.slug;
   // Sizes are in em, so the copy in the dialog scales with its font size.
   li.style.cssText = `--bg:${book.bg};--fg:${book.fg};--h:${height}em;--spine:${spine}em;--cover:${cover}em`;
-  li.innerHTML = `<button type="button" aria-haspopup="dialog" aria-label="${esc(book.title)} by ${esc(book.author)}${book.reading ? ", currently reading" : ""}">
+  li.innerHTML = `<button type="button" aria-haspopup="dialog" aria-label="${esc(book.title)} by ${esc(book.author)}${book.favourite ? ", one of my favourites" : ""}${book.reading ? ", currently reading" : ""}">
     <span class="book-box">
       <span class="spine"><span class="spine-title">${esc(book.title)}</span><span class="spine-author">${esc(surname(book.author))}</span></span>
       <span class="cover"><span class="cover-title">${esc(book.title)}</span><span class="cover-author">${esc(book.author)}</span></span>
@@ -60,11 +61,12 @@ const items = [];
 for (const category of categories) {
   const divider = document.createElement("li");
   divider.className = category.upcoming ? "divider upcoming" : "divider";
+  divider.dataset.category = category.name;
   divider.innerHTML = `<b>${category.books.length}</b><span>${esc(category.name)}</span>`;
   divider.width = 3; // card plus margins, in rem, as set in style.css
   items.push(divider);
   for (const book of category.books) {
-    const li = render(book);
+    const li = render(book, category.name);
     li.width = size(book).spine;
     items.push(li);
   }
@@ -94,7 +96,21 @@ if (unread.length) {
   });
   stats.append(pick);
 }
-root.replaceChildren(stats, shelf); // drops the plain list the page ships with
+// Chips above the shelf dim every book outside the chosen category. The shelf keeps its layout.
+const filters = document.createElement("div");
+filters.className = "shelf-filters";
+filters.setAttribute("role", "group");
+filters.setAttribute("aria-label", "Show one category");
+filters.innerHTML = ["All", ...categories.map((c) => c.name)].map((name, i) => `<button type="button" aria-pressed="${i === 0}" data-category="${esc(name)}">${esc(name)}</button>`).join("");
+filters.addEventListener("click", (e) => {
+  const chip = e.target.closest("button");
+  if (!chip) return;
+  for (const b of filters.children) b.setAttribute("aria-pressed", b === chip);
+  const name = chip.dataset.category;
+  shelf.classList.toggle("filtered", name !== "All");
+  for (const it of items) it.classList.toggle("match", it.dataset.category === name);
+});
+root.replaceChildren(stats, filters, shelf); // drops the plain list the page ships with
 
 const GAP = 3; // px between items, as set in style.css
 let laidOutWidth = 0;
