@@ -176,6 +176,8 @@ h2 { margin: 2.75rem 0 .75rem; }
 /* Paper rows: first page, details, then links. Letter and A4 pages crop from the top to one shape. */
 .items .paper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 1rem; }
 .paper-thumb { display: block; }
+.paper .title:hover { text-decoration: underline; }
+.paper-summary { margin: .2rem 0 .3rem; font-size: .9375rem; }
 .paper-thumb img { display: block; width: 4.5rem; height: auto; aspect-ratio: 210 / 297; object-fit: cover; object-position: top; background: #fff; border: 1px solid var(--rule); border-radius: .25rem; }
 .paper-thumb:hover img { border-color: var(--muted); }
 .row-thumb { display: block; width: 6rem; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); border-radius: .4rem; }

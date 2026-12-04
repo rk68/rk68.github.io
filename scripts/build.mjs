@@ -47,7 +47,12 @@ const shelfList = categories.map((c) => `
       <ul>
 ${c.books.map((b) => `        <li id="${b.slug}"><cite>${esc(b.title)}</cite> <span class="muted">${esc(details(b))}</span>${b.note ? `<h3 class="book-note-heading">My thoughts</h3><p class="book-note">${esc(b.note)}</p>` : ""}${b.post ? ` <a href="/blog/${b.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}</li>`).join("\n")}
       </ul>`).join("");
-const shelfHtml = fill(readFileSync(shelfPage, "utf8"), "shelf-list", `\n      <div class="shelf-list">${shelfList}\n      </div>`);
+const upcoming = categories.filter((c) => c.upcoming).flatMap((c) => c.books);
+const count = `${books.length - upcoming.length} read, ${upcoming.length} to read, ${books.filter((b) => b.note).length} with my thoughts.`;
+const shelfHtml = fill(
+  fill(readFileSync(shelfPage, "utf8"), "shelf-list", `\n      <div class="shelf-list">${shelfList}\n      </div>`),
+  "shelf-intro", `\n    <p class="muted">Books I've read, am reading or want to read. ${count} Click one to take it off the shelf.</p>`,
+);
 
 // Pages and the files they load. media/, fonts/ and scripts/ hold no links that need stamping.
 function walk(dir) {
