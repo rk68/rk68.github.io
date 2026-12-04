@@ -546,6 +546,8 @@ p.book-note { margin-top: .25rem; font-style: italic; }
 .link-preview b { display: block; font-weight: 480; }
 .link-preview span { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .link-preview { transition: none; } }
+/* Project eras, written like B.C. and A.D. The title gives the meaning on hover. */
+abbr.era { font-size: .8em; letter-spacing: .04em; text-decoration: none; cursor: help; }
 .stars { margin-left: .3rem; font-variant-numeric: tabular-nums; }
 
 /* Printed pages and PDFs: black on white, no site controls, and outside links print their address. */
