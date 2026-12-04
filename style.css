@@ -383,6 +383,8 @@ h2 { margin: 2.75rem 0 .75rem; }
 .book-card p { margin: .4rem 0 0; }
 .book-card p + p { margin-top: .9rem; }
 .book-card .muted { font-size: .875rem; }
+.book-card .book-note-heading { margin: 1rem 0 0; font-size: .8125rem; font-weight: 600; }
+.book-card .book-note { margin-top: .25rem; font-style: italic; }
 .book-card .shelf-more { margin-top: .9rem; font-size: .875rem; }
 .book-close { position: absolute; top: .6rem; right: .6rem; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
 .book-close:hover { background: var(--code-bg); color: var(--ink); }

@@ -181,7 +181,7 @@ function open(li, fly = true) {
   box.style.transform = turned;
   stage.append(box);
   slot.replaceChildren(stage);
-  card.querySelector(".book-card-body").innerHTML = `<h2 id="book-dialog-title">${esc(book.title)}</h2><p class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</p>${book.note ? `<p>${esc(book.note)}</p>` : ""}${book.post ? `<a class="shelf-more" href="/blog/${book.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}`;
+  card.querySelector(".book-card-body").innerHTML = `<h2 id="book-dialog-title">${esc(book.title)}</h2><p class="muted">${esc(book.author)}, ${book.year}${book.reading ? " · Currently reading" : ""}</p>${book.note ? `<h3 class="book-note-heading">My thoughts</h3><p class="book-note">${esc(book.note)}</p>` : ""}${book.post ? `<a class="shelf-more" href="/blog/${book.post}.html">Full note <span aria-hidden="true">→</span></a>` : ""}`;
   if (!dialog.open) dialog.showModal();
   li.classList.add("out");
   // The address names the open book, so a link to /bookshelf.html#<slug> opens that book.
