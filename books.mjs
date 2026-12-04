@@ -14,6 +14,7 @@ export const categories = [
     name: "AI",
     books: [
       { slug: "superintelligence", title: "Superintelligence", author: "Nick Bostrom", year: 2014, pages: 352, bg: "#ffffff", fg: "#1c1c1c" },
+      { slug: "deep-utopia", title: "Deep Utopia", author: "Nick Bostrom", year: 2024, pages: 536, reading: true, bg: "#fefaf3", fg: "#1c1c1c" },
       { slug: "the-thinking-machine", title: "The Thinking Machine", author: "Stephen Witt", year: 2025, pages: 272, bg: "#2fd42f", fg: "#1c1c1c" },
       { slug: "the-infinity-machine", title: "The Infinity Machine", author: "Sebastian Mallaby", year: 2026, pages: 400, bg: "#081a86", fg: "#f4efe6" },
       { slug: "homo-deus", title: "Homo Deus", author: "Yuval Noah Harari", year: 2015, pages: 448, bg: "#0a0607", fg: "#f4efe6" },
@@ -106,7 +107,6 @@ export const categories = [
     upcoming: true,
     books: [
       { slug: "at-home-in-the-universe", title: "At Home in the Universe", author: "Stuart Kauffman", year: 1995, pages: 336, bg: "#0c0e0d", fg: "#f4efe6" },
-      { slug: "deep-utopia", title: "Deep Utopia", author: "Nick Bostrom", year: 2024, pages: 536, bg: "#fefaf3", fg: "#1c1c1c" },
     ],
   },
 ];
