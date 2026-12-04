@@ -179,8 +179,8 @@ h2 { margin: 2.75rem 0 .75rem; }
 .paper-thumb:hover img { border-color: var(--muted); }
 .row-thumb { display: block; width: 6rem; height: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); border-radius: .4rem; }
 
-/* Bookshelf: one shelf in rows (bookshelf.js packs them). A clicked book widens and turns to
-   show its cover, and the rest of its row slides along into the space kept at the row's end. */
+/* Bookshelf: one shelf in rows (bookshelf.js packs them). A clicked book comes off the shelf into a
+   dialog in the foreground, so the rows never move. */
 .shelf-stats { margin: -.5rem 0 0; font-size: .875rem; font-variant-numeric: tabular-nums; }
 /* --shelf-scale shrinks the books on small screens. bookshelf.js reads it to pack the rows. */
 /* The bookcase: wooden sides and top, a back panel, and a plank under each row. Every row is the
@@ -285,8 +285,8 @@ h2 { margin: 2.75rem 0 .75rem; }
 }
 .divider.upcoming b { background: var(--accent); box-shadow: none; color: var(--paper); }
 .divider.upcoming span { color: var(--accent); text-shadow: none; }
-.book { flex: none; width: var(--spine); transition: width .5s cubic-bezier(.3, .7, .2, 1); }
-.book.open { width: var(--open); }
+/* Book sizes are in em, so the copy in the dialog scales with its font size. */
+.book { flex: none; width: var(--spine); font-size: 1rem; }
 .book button {
   display: block;
   width: 100%;
@@ -308,8 +308,9 @@ h2 { margin: 2.75rem 0 .75rem; }
   transform-style: preserve-3d;
   transition: transform .5s cubic-bezier(.3, .7, .2, 1);
 }
-.book:not(.open) button:hover .book-box { transform: translateY(-.4rem); }
-.book.open .book-box { transform: rotateY(var(--tilt)); }
+.book:not(.out) button:hover .book-box { transform: translateY(-.4em); }
+/* The open book's place on the shelf stays empty while its copy is in the dialog. */
+.book.out .book-box { visibility: hidden; transition: none; }
 .spine, .cover { position: absolute; top: 0; height: 100%; overflow: hidden; background: var(--bg); backface-visibility: hidden; }
 .spine {
   left: 0;
@@ -318,34 +319,34 @@ h2 { margin: 2.75rem 0 .75rem; }
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: .8rem 0;
+  padding: .8em 0;
   border-radius: 2px;
   /* Light on the curve of the spine, shade at its edges. */
   background-image: linear-gradient(90deg, rgb(0 0 0 / .22), rgb(255 255 255 / .1) 30%, rgb(0 0 0 / .04) 70%, rgb(0 0 0 / .2));
   background-color: var(--bg);
 }
 /* The book I am reading now has a bookmark sticking up out of its pages. */
-.book.reading .book-box::before {
+.reading .book-box::before {
   content: "";
   position: absolute;
   bottom: 100%;
-  left: calc(50% - .3rem);
-  width: .6rem;
-  height: 1.1rem;
+  left: calc(50% - .3em);
+  width: .6em;
+  height: 1.1em;
   background: var(--accent);
   border-radius: 1px 1px 0 0;
 }
 .spine-title, .spine-author { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.spine-title { flex: 0 1 auto; min-height: 0; font-size: .8rem; font-weight: 520; letter-spacing: .01em; }
-.spine-title.long { font-size: .66rem; }
-.spine-author { flex: none; margin-top: .6rem; font-size: .625rem; opacity: .75; }
+.spine-title { flex: 0 1 auto; min-height: 0; font-size: .8em; font-weight: 520; letter-spacing: .01em; }
+.spine-title.long { font-size: .66em; }
+.spine-author { flex: none; margin-top: .96em; font-size: .625em; opacity: .75; }
 .cover {
   left: var(--spine);
   width: var(--cover);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.1rem 1rem 1rem 1.25rem;
+  padding: 1.1em 1em 1em 1.25em;
   text-align: left;
   transform-origin: left center;
   transform: rotateY(90deg);
@@ -353,14 +354,38 @@ h2 { margin: 2.75rem 0 .75rem; }
   background-image: linear-gradient(90deg, rgb(0 0 0 / .25), rgb(255 255 255 / .12) 3%, rgb(0 0 0 / .08) 6%, transparent 12%);
   background-color: var(--bg);
 }
-.cover-title { font-size: 1.2rem; font-weight: 560; line-height: 1.15; }
-.cover-author { padding-top: .6rem; border-top: 1px solid currentColor; font-size: .75rem; opacity: .85; }
+.cover-title { font-size: 1.2em; font-weight: 560; line-height: 1.15; }
+.cover-author { padding-top: .8em; border-top: 1px solid currentColor; font-size: .75em; opacity: .85; }
 .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* The hinge shading stays on top of a cover image too. */
 .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(255 255 255 / .12) 3%, transparent 8%); pointer-events: none; }
-/* The caption stays in view at the bottom of the window while the shelf is on screen. */
-.shelf-caption { position: sticky; bottom: 0; min-height: 2.9em; margin: 0; padding: .9rem 0 .6rem; background: var(--paper); font-size: .875rem; }
-.shelf-note { display: block; margin-top: .2rem; max-width: 40rem; color: var(--ink); }
+/* The open book: its copy, cover forward, beside a card with the details. The dialog fills the
+   window, so a click on the empty part of it puts the book back. */
+.book-dialog {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--gutter);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: auto;
+}
+.book-dialog[open] { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 2rem; }
+.book-dialog::backdrop { background: rgb(18 14 10 / .55); backdrop-filter: blur(3px); }
+.book-float { position: relative; width: var(--cover); height: var(--h); color: var(--fg); perspective: 120em; transform-origin: 0 0; cursor: pointer; }
+.book-float .cover { box-shadow: 0 24px 40px -16px rgb(0 0 0 / .6); }
+.book-card { position: relative; width: min(100%, 24rem); padding: 1.4rem 1.5rem 1.3rem; border-radius: .5rem; background: var(--paper); box-shadow: 0 12px 32px -12px rgb(0 0 0 / .5); }
+.book-card h2 { margin: 0 2rem 0 0; font-size: 1.25rem; line-height: 1.25; }
+.book-card p { margin: .4rem 0 0; }
+.book-card p + p { margin-top: .9rem; }
+.book-card .muted { font-size: .875rem; }
+.book-card .shelf-more { margin-top: .9rem; font-size: .875rem; }
+.book-close { position: absolute; top: .6rem; right: .6rem; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.book-close:hover { background: var(--code-bg); color: var(--ink); }
 /* The plain list the bookshelf page ships with, shown only without JavaScript. */
 .js .shelf-list { display: none; }
 .shelf-list ul { padding-left: 1.2rem; }
@@ -437,10 +462,12 @@ h2 { margin: 2.75rem 0 .75rem; }
   /* Justified text leaves wide gaps between words on a narrow screen. */
   .bio { text-align: left; hyphens: manual; }
   .shelf { --shelf-scale: .72; --pad: .5rem; border-width: .75rem .5rem .8rem; }
+  .book-dialog[open] { gap: 1.25rem; }
   .link-rows li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .link-rows li > :last-child { grid-column: 2; }
   .row-thumb { width: 4.5rem; }
-  .items .paper { grid-template-columns: auto minmax(0, 1fr); }
+  /* Paper rows are also .row, so set the gap again after the .row rule above. */
+  .items .paper { grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1rem; }
   .items .paper > .row-links { grid-column: 2; }
   .paper-thumb img { width: 3.5rem; }
   .post figure.pair { grid-template-columns: 1fr; }
