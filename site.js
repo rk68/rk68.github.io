@@ -1,4 +1,21 @@
 (() => {
+  // A button that copies text to the clipboard and says so for a moment.
+  function copyButton(label, text) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text());
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => { button.textContent = label; }, 1500);
+    });
+    return button;
+  }
+
   // Loaded in <head> without defer, so the mode is set before the first paint and the page never flashes.
   const root = document.documentElement;
   // Pages that swap plain HTML for a scripted view hide the plain version under .js, so it never flashes.
@@ -127,6 +144,13 @@
       addEventListener('scroll', hide, { passive: true });
     }
 
+    // Each paper gets a Cite button that copies its BibTeX. The entry sits in a hidden <pre> next to the links.
+    for (const bib of document.querySelectorAll('.paper pre.bibtex')) {
+      const cite = copyButton('Cite', () => bib.textContent.trim());
+      cite.className = 'cite';
+      bib.previousElementSibling.append(cite);
+    }
+
     // Each code block in a post gets a copy button. The wrapper keeps the button still while the code scrolls sideways.
     for (const code of document.querySelectorAll('.post pre:not(.mermaid) > code')) {
       const pre = code.parentElement;
@@ -134,19 +158,8 @@
       wrap.className = 'code-wrap';
       pre.before(wrap);
       wrap.append(pre);
-      const copy = document.createElement('button');
-      copy.type = 'button';
+      const copy = copyButton('Copy', () => code.innerText);
       copy.className = 'copy-code';
-      copy.textContent = 'Copy';
-      copy.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(code.innerText);
-          copy.textContent = 'Copied';
-        } catch {
-          copy.textContent = 'Copy failed';
-        }
-        setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
-      });
       wrap.append(copy);
     }
   });

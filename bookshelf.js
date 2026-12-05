@@ -82,7 +82,8 @@ const stats = document.createElement("div");
 stats.className = "shelf-stats muted";
 stats.innerHTML = `<p>${[`${read.length} books read`, `about ${pages.toLocaleString("en-GB")} pages`, reading && `${reading} reading`, wanted && `${wanted} to read`, notes && `${notes} with my thoughts`].filter(Boolean).join(" · ")}</p>`;
 const unread = items.filter((it) => it.book && all.find((a) => a.book === it.book).upcoming);
-if (unread.length) {
+// With one unread book left there is nothing to pick between.
+if (unread.length > 1) {
   const pick = document.createElement("button");
   pick.type = "button";
   pick.className = "shelf-pick";

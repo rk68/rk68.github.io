@@ -192,6 +192,10 @@ h2 { margin: 2.75rem 0 .75rem; }
 .link-rows .title::after { content: ""; position: absolute; inset: 0; }
 .link-rows li:hover .title { text-decoration: underline; }
 .link-rows li > .muted { font-size: .875rem; white-space: nowrap; }
+.row-links .cite { position: relative; z-index: 1; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .875rem; text-decoration: underline var(--trail); text-underline-offset: .25em; cursor: pointer; }
+.row-links .cite:hover { color: var(--ink); }
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0 0; padding: 0; list-style: none; }
+.items .tags li { display: block; padding: .05rem .45rem; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); font-size: .6875rem; }
 .link-rows .year { margin-left: .35rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
 /* Paper rows: first page, details, then links. Letter and A4 pages crop from the top to one shape. */
 .items .paper { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 1rem; }
@@ -317,6 +321,8 @@ h2 { margin: 2.75rem 0 .75rem; }
 }
 .divider.upcoming b { background: var(--accent); box-shadow: none; color: var(--paper); }
 .divider.upcoming span { color: var(--accent); text-shadow: none; }
+/* White frosting turns grey on the dark shelf and washes out the gold label, so dark mode frosts with black. */
+:root[data-mode="dark"] .divider.upcoming { background: color-mix(in srgb, var(--accent) 10%, rgb(0 0 0 / .45)); }
 /* Book sizes are in em, so the copy in the dialog scales with its font size. */
 .book { flex: none; width: var(--spine); font-size: 1rem; }
 .book button {
@@ -555,10 +561,15 @@ abbr.era { font-size: .8em; letter-spacing: .04em; text-decoration: none; cursor
 .stars { margin-left: .3rem; font-variant-numeric: tabular-nums; }
 
 /* Printed pages and PDFs: black on white, no site controls, and outside links print their address. */
+/* The 404 page reuses the home painting, small and faded, so a wrong link still feels like the site. */
+.not-found img { display: block; width: min(100%, 18rem); height: auto; margin: 1rem 0 1.5rem; opacity: .85; border-radius: 6px; }
+.not-found ul { padding-left: 1.1rem; }
+.not-found li { margin: .3rem 0; }
+
 @media print {
   :root, :root[data-mode="dark"] { --paper: #fff; --ink: #000; --muted: #444; --rule: #bbb; --code-bg: #f4f4f4; color-scheme: light; }
   body { font-size: 11pt; }
-  header nav, footer, .skip-link, .read-progress, .link-preview, .shelf-filters, .copy-code, .anchor, .post-follow, .mode-toggle, .shelf-pick { display: none; }
+  header nav, footer, .skip-link, .read-progress, .link-preview, .shelf-filters, .copy-code, .cite, .anchor, .post-follow, .mode-toggle, .shelf-pick { display: none; }
   main { padding-top: 0; }
   .post { max-width: none; }
   .post a[href^="http"]::after { content: " (" attr(href) ")"; color: var(--muted); font-size: .8em; overflow-wrap: anywhere; }
