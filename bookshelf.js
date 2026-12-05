@@ -1,4 +1,4 @@
-import { categories, details } from "/books.mjs?v=f0c0d982";
+import { categories, details } from "/books.mjs?v=867d48ee";
 
 // Each book is a 3D box: the spine faces the reader and the cover is hinged on its right edge,
 // turned 90 degrees away. Opening a book lifts a copy of it off the shelf into a dialog and turns it

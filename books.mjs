@@ -13,22 +13,22 @@ export const categories = [
   {
     name: "AI",
     books: [
-      { slug: "superintelligence", title: "Superintelligence", author: "Nick Bostrom", year: 2014, pages: 352, bg: "#ffffff", fg: "#1c1c1c" },
+      { slug: "superintelligence", favourite: true, title: "Superintelligence", author: "Nick Bostrom", year: 2014, pages: 352, bg: "#ffffff", fg: "#1c1c1c", note: "Reading this just before ChatGPT came out in 2022 was like getting a window into the future, and it is still playing out today." },
       { slug: "deep-utopia", title: "Deep Utopia", author: "Nick Bostrom", year: 2024, pages: 536, reading: true, bg: "#fefaf3", fg: "#1c1c1c" },
-      { slug: "the-thinking-machine", title: "The Thinking Machine", author: "Stephen Witt", year: 2025, pages: 272, bg: "#2fd42f", fg: "#1c1c1c" },
+      { slug: "the-thinking-machine", title: "The Thinking Machine", author: "Stephen Witt", year: 2025, pages: 272, bg: "#2fd42f", fg: "#1c1c1c", note: "An incredible story of entrepreneurship from humble beginnings, and a look into the mentality of Jensen. It reminds you what it takes for that kind of success." },
       { slug: "the-infinity-machine", title: "The Infinity Machine", author: "Sebastian Mallaby", year: 2026, pages: 400, bg: "#081a86", fg: "#f4efe6" },
-      { slug: "homo-deus", title: "Homo Deus", author: "Yuval Noah Harari", year: 2015, pages: 448, bg: "#0a0607", fg: "#f4efe6" },
+      { slug: "homo-deus", title: "Homo Deus", author: "Yuval Noah Harari", year: 2015, pages: 448, bg: "#0a0607", fg: "#f4efe6", note: "A decent follow-up to Sapiens." },
     ],
   },
   {
     name: "Startups",
     books: [
-      { slug: "zero-to-one", title: "Zero to One", author: "Peter Thiel with Blake Masters", year: 2014, pages: 224, bg: "#7192b8", fg: "#1c1c1c" },
+      { slug: "zero-to-one", title: "Zero to One", author: "Peter Thiel with Blake Masters", year: 2014, pages: 224, bg: "#7192b8", fg: "#1c1c1c", note: "A classic. I need to revisit this." },
       { slug: "the-lean-startup", title: "The Lean Startup", author: "Eric Ries", year: 2011, pages: 336, bg: "#007ec3", fg: "#f4efe6" },
       { slug: "the-everything-store", title: "The Everything Store", author: "Brad Stone", year: 2013, pages: 384, bg: "#fffefe", fg: "#1c1c1c" },
       { slug: "facebook-the-inside-story", title: "Facebook: The Inside Story", author: "Steven Levy", year: 2020, pages: 608, bg: "#035ca5", fg: "#f4efe6" },
       { slug: "bad-blood", title: "Bad Blood", author: "John Carreyrou", year: 2018, pages: 352, bg: "#080702", fg: "#f4efe6" },
-      { slug: "liftoff", title: "Liftoff", author: "Eric Berger", year: 2021, pages: 288, bg: "#070705", fg: "#f4efe6" },
+      { slug: "liftoff", title: "Liftoff", author: "Eric Berger", year: 2021, pages: 288, bg: "#070705", fg: "#f4efe6", note: "My key takeaway from this was that tenacity is everything." },
       { slug: "elon-musk-vance", title: "Elon Musk", author: "Ashlee Vance", year: 2015, pages: 400, bg: "#141315", fg: "#f4efe6" },
     ],
   },
@@ -62,9 +62,9 @@ export const categories = [
   {
     name: "Uncertainty",
     books: [
-      { slug: "fooled-by-randomness", title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", year: 2001, pages: 316, series: "incerto", isbn: "9780812975215", bg: "#ffffff", fg: "#1c1c1c" },
-      { slug: "the-black-swan", favourite: true, title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, series: "incerto", isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c" },
-      { slug: "antifragile", title: "Antifragile", author: "Nassim Nicholas Taleb", year: 2012, pages: 544, series: "incerto", isbn: "9780812979688", bg: "#fefefe", fg: "#1c1c1c" },
+      { slug: "fooled-by-randomness", title: "Fooled by Randomness", author: "Nassim Nicholas Taleb", year: 2001, pages: 316, series: "incerto", isbn: "9780812975215", bg: "#ffffff", fg: "#1c1c1c", note: "I read this at the beginning of the COVID pandemic. I think it helped to drive the message home." },
+      { slug: "the-black-swan", favourite: true, title: "The Black Swan", author: "Nassim Nicholas Taleb", year: 2007, pages: 444, series: "incerto", isbn: "9780812973815", bg: "#fffeff", fg: "#1c1c1c", note: "I read this at the beginning of the COVID pandemic. I think it helped to drive the message home." },
+      { slug: "antifragile", title: "Antifragile", author: "Nassim Nicholas Taleb", year: 2012, pages: 544, series: "incerto", isbn: "9780812979688", bg: "#fefefe", fg: "#1c1c1c", note: "I read this at the beginning of the COVID pandemic. I think it helped to drive the message home." },
     ],
   },
   {
@@ -73,14 +73,14 @@ export const categories = [
       { slug: "thinking-fast-and-slow", title: "Thinking, Fast and Slow", author: "Daniel Kahneman", year: 2011, pages: 512, bg: "#faf9f4", fg: "#1c1c1c" },
       { slug: "the-elephant-in-the-brain", title: "The Elephant in the Brain", author: "Kevin Simler and Robin Hanson", year: 2018, pages: 416, bg: "#fdfdfd", fg: "#1c1c1c" },
       { slug: "range", title: "Range", author: "David Epstein", year: 2019, pages: 352, bg: "#92eacc", fg: "#1c1c1c" },
-      { slug: "why-we-sleep", title: "Why We Sleep", author: "Matthew Walker", year: 2017, pages: 368, bg: "#03254a", fg: "#f4efe6" },
+      { slug: "why-we-sleep", title: "Why We Sleep", author: "Matthew Walker", year: 2017, pages: 368, bg: "#03254a", fg: "#f4efe6", note: "I now know why we sleep. I have yet to put everything into practice." },
     ],
   },
   {
     name: "Science fiction",
     books: [
       { slug: "do-androids-dream-of-electric-sheep", title: "Do Androids Dream of Electric Sheep?", author: "Philip K. Dick", year: 1968, pages: 256, bg: "#e4e4e4", fg: "#1c1c1c", finished: "2026-12-03", note: "Weirdly relevant today. The androids are caught by an empathy test, and it made me think about how much of AI alignment is really about empathy. Is empathy required for alignment, or can you have alignment without it?" },
-      { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, series: "three-body", cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6" },
+      { slug: "the-three-body-problem", title: "The Three-Body Problem", author: "Cixin Liu", year: 2008, pages: 400, series: "three-body", cover: "https://covers.openlibrary.org/b/id/8478888-L.jpg", bg: "#337399", fg: "#f4efe6", note: "A really incredible first book in the series. A great mix of politics, culture, sci-fi, human psychology and history." },
       { slug: "the-dark-forest", title: "The Dark Forest", author: "Cixin Liu", year: 2008, pages: 512, series: "three-body", cover: "https://covers.openlibrary.org/b/id/12392944-L.jpg", bg: "#1b181a", fg: "#f4efe6" },
       { slug: "deaths-end", title: "Death's End", author: "Cixin Liu", year: 2010, pages: 604, series: "three-body", cover: "https://covers.openlibrary.org/b/id/10246599-L.jpg", bg: "#050305", fg: "#f4efe6" },
       { slug: "dune", favourite: true, title: "Dune", author: "Frank Herbert", year: 1965, pages: 688, series: "dune", isbn: "9780441172719", bg: "#e35e2b", fg: "#1c1c1c" },
