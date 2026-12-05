@@ -73,26 +73,37 @@
     label();
     document.querySelector('header nav').append(toggle);
 
-    // With reduced motion on, looping videos wait for a click instead of playing on their own.
-    // Otherwise a click, Enter or Space pauses and resumes them, so the motion can always be stopped.
+    // Looping clips are marked data-autoplay, not autoplay, so they download only when they come near the
+    // screen. They play while visible and pause when scrolled away. With reduced motion on, they wait
+    // for a click instead. Otherwise a click, Enter or Space pauses and resumes them.
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    for (const video of document.querySelectorAll('video[autoplay]')) {
+    const clips = document.querySelectorAll('video[data-autoplay]');
+    const stopped = new WeakSet();
+    const inView = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting && !stopped.has(target)) target.play().catch(() => {});
+        else if (!isIntersecting) target.pause();
+      }
+    }, { rootMargin: '200px 0px' });
+    for (const video of clips) {
       if (reduce) {
-        video.autoplay = false;
-        video.pause();
         video.controls = true;
         continue;
       }
       video.tabIndex = 0;
       video.classList.add('pausable');
       video.title = 'Click to pause or play';
-      const toggle = () => (video.paused ? video.play() : video.pause());
+      // A clip the reader paused stays paused when it scrolls back into view.
+      const toggle = () => {
+        if (video.paused) { stopped.delete(video); video.play(); } else { stopped.add(video); video.pause(); }
+      };
       video.addEventListener('click', toggle);
       video.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
         toggle();
       });
+      inView.observe(video);
     }
 
     // Pointing at a link to another page or book in running text shows a small card with its title,

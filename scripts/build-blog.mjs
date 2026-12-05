@@ -23,14 +23,22 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "blog", "posts");
 const SITE = "https://rk68.github.io";
 const BLOG_DESCRIPTION = "Writing on agents and how I build software with them, and short notes on books and ideas.";
-// Draws ```mermaid blocks in the browser, in the site's colours. Loaded only on pages that have one.
+// Draws ```mermaid blocks in the browser, in the site's colours. Loaded only on pages that have one, and
+// only when a diagram comes near the screen: the library is about 200 KB and would slow the first paint.
 const MERMAID = `<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true, theme: "base", themeVariables: {
-    darkMode: true, background: "#000000", fontFamily: getComputedStyle(document.body).fontFamily,
-    primaryColor: "#0d1117", primaryTextColor: "#f2f2f2", primaryBorderColor: "#2a2a30",
-    lineColor: "#5cc8ff", secondaryColor: "#0d1117", tertiaryColor: "#06080b",
-    clusterBkg: "#06080b", clusterBorder: "#2a2a30", edgeLabelBackground: "#000000" } });
+  const diagrams = [...document.querySelectorAll("pre.mermaid")];
+  const seen = new IntersectionObserver(async (entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs");
+    mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: {
+      darkMode: true, background: "#000000", fontFamily: getComputedStyle(document.body).fontFamily,
+      primaryColor: "#0d1117", primaryTextColor: "#f2f2f2", primaryBorderColor: "#2a2a30",
+      lineColor: "#5cc8ff", secondaryColor: "#0d1117", tertiaryColor: "#06080b",
+      clusterBkg: "#06080b", clusterBorder: "#2a2a30", edgeLabelBackground: "#000000" } });
+    await mermaid.run({ nodes: diagrams });
+  }, { rootMargin: "800px 0px" });
+  diagrams.forEach((d) => seen.observe(d));
 </script>`;
 
 // Reading time at 230 words a minute. Code blocks are left out, because readers skim them.

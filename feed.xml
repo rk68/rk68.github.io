@@ -90,7 +90,7 @@
 <li><strong>A Markdown viewer and a file browser,</strong> so specs, plans and statecharts open beside the terminal.</li>
 </ul>
 <figure>
-<video width="1920" height="1020" src="https://rk68.github.io/media/blog/agentic-ade/demo.mp4" poster="https://rk68.github.io/media/blog/agentic-ade/demo-poster.jpg" controls muted loop playsinline preload="metadata"></video>
+<video width="1920" height="1020" src="https://rk68.github.io/media/blog/agentic-ade/demo.mp4" poster="https://rk68.github.io/media/blog/agentic-ade/demo-poster.webp" controls muted loop playsinline preload="none"></video>
 <figcaption>A 30-second walkthrough of corral, with a Claude Code session and a Codex session making small changes to an example repo.</figcaption>
 </figure>
 
@@ -111,7 +111,7 @@
 <li><strong>Cost:</strong> spend per agent, including subagents, against the share of my weekly plan limit, plus cache health. A cache miss (where an agent pays to write its whole context again) shows as a marker, with the likely reason, like a model switch or a long idle gap.</li>
 </ul>
 <figure>
-<video width="1200" height="784" src="https://rk68.github.io/media/blog/agentic-ade/agent-flow.mp4" poster="https://rk68.github.io/media/blog/agentic-ade/agent-flow-poster.webp" autoplay muted loop playsinline preload="metadata" aria-label="Agent Flow's States view, with dots running along the lines while agents work"></video>
+<video width="1200" height="784" src="https://rk68.github.io/media/blog/agentic-ade/agent-flow.mp4" poster="https://rk68.github.io/media/blog/agentic-ade/agent-flow-poster.webp" data-autoplay muted loop playsinline preload="none" aria-label="Agent Flow's States view, with dots running along the lines while agents work"></video>
 <figcaption>The States view, here on Agent Flow's built-in example data.</figcaption>
 </figure>
 

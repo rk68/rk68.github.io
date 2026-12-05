@@ -22,7 +22,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=f3c1ef37">
   <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=c4fba876">
-  <script src="/site.js?v=4b96e53a"></script>
+  <script src="/site.js?v=be2726ac"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -125,7 +125,7 @@
 <li><strong>A Markdown viewer and a file browser,</strong> so specs, plans and statecharts open beside the terminal.</li>
 </ul>
 <figure>
-<video width="1920" height="1020" src="/media/blog/agentic-ade/demo.mp4?v=93697441" poster="/media/blog/agentic-ade/demo-poster.jpg?v=5b08d225" controls muted loop playsinline preload="metadata"></video>
+<video width="1920" height="1020" src="/media/blog/agentic-ade/demo.mp4?v=93697441" poster="/media/blog/agentic-ade/demo-poster.webp?v=308a66f0" controls muted loop playsinline preload="none"></video>
 <figcaption>A 30-second walkthrough of corral, with a Claude Code session and a Codex session making small changes to an example repo.</figcaption>
 </figure>
 
@@ -146,7 +146,7 @@
 <li><strong>Cost:</strong> spend per agent, including subagents, against the share of my weekly plan limit, plus cache health. A cache miss (where an agent pays to write its whole context again) shows as a marker, with the likely reason, like a model switch or a long idle gap.</li>
 </ul>
 <figure>
-<video width="1200" height="784" src="/media/blog/agentic-ade/agent-flow.mp4?v=13bff49d" poster="/media/blog/agentic-ade/agent-flow-poster.webp?v=3595c945" autoplay muted loop playsinline preload="metadata" aria-label="Agent Flow's States view, with dots running along the lines while agents work"></video>
+<video width="1200" height="784" src="/media/blog/agentic-ade/agent-flow.mp4?v=13bff49d" poster="/media/blog/agentic-ade/agent-flow-poster.webp?v=3595c945" data-autoplay muted loop playsinline preload="none" aria-label="Agent Flow's States view, with dots running along the lines while agents work"></video>
 <figcaption>The States view, here on Agent Flow's built-in example data.</figcaption>
 </figure>
 
@@ -268,12 +268,19 @@
   </main>
   <footer><div data-contacts></div></footer>
   <script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true, theme: "base", themeVariables: {
-    darkMode: true, background: "#000000", fontFamily: getComputedStyle(document.body).fontFamily,
-    primaryColor: "#0d1117", primaryTextColor: "#f2f2f2", primaryBorderColor: "#2a2a30",
-    lineColor: "#5cc8ff", secondaryColor: "#0d1117", tertiaryColor: "#06080b",
-    clusterBkg: "#06080b", clusterBorder: "#2a2a30", edgeLabelBackground: "#000000" } });
+  const diagrams = [...document.querySelectorAll("pre.mermaid")];
+  const seen = new IntersectionObserver(async (entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    seen.disconnect();
+    const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs");
+    mermaid.initialize({ startOnLoad: false, theme: "base", themeVariables: {
+      darkMode: true, background: "#000000", fontFamily: getComputedStyle(document.body).fontFamily,
+      primaryColor: "#0d1117", primaryTextColor: "#f2f2f2", primaryBorderColor: "#2a2a30",
+      lineColor: "#5cc8ff", secondaryColor: "#0d1117", tertiaryColor: "#06080b",
+      clusterBkg: "#06080b", clusterBorder: "#2a2a30", edgeLabelBackground: "#000000" } });
+    await mermaid.run({ nodes: diagrams });
+  }, { rootMargin: "800px 0px" });
+  diagrams.forEach((d) => seen.observe(d));
 </script>
   <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1d3c0c6d1e2d470d8ef8dece7f6b7ff4"}'></script>
 </body>
